@@ -5,31 +5,51 @@ import { useState } from "react";
 import Logo from "@/components/Logo";
 import {
   LayoutDashboard, ClipboardList, FolderOpen, BarChart3, Users,
-  MapPin, Bell, Eye, Settings, LogOut, Menu, X, Activity,
+  MapPin, Bell, Eye, Settings, LogOut, Menu, X, Activity, Video,
 } from "lucide-react";
 
-const NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/daily-report", label: "Daily Report", icon: ClipboardList },
-  { href: "/dashboard/portofolio", label: "Portofolio", icon: FolderOpen },
-  { href: "/dashboard/laporan", label: "Perkembangan", icon: BarChart3 },
-  { href: "/dashboard/manajemen", label: "Manajemen", icon: Users },
-  { href: "/dashboard/monitoring", label: "Monitoring", icon: MapPin },
-  { href: "/dashboard/notifikasi", label: "Notifikasi", icon: Bell },
-  // { href: "/dashboard/ortu", label: "Portal Orang Tua", icon: Eye },
-  { href: "/dashboard/settings", label: "Pengaturan", icon: Settings },
+const ALL_NAV = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, feature: null },
+  { href: "/dashboard/daily-report", label: "Daily Report", icon: ClipboardList, feature: "daily_report" },
+  { href: "/dashboard/portofolio", label: "Portofolio", icon: FolderOpen, feature: "portofolio" },
+  { href: "/dashboard/laporan", label: "Perkembangan", icon: BarChart3, feature: "laporan_triwulan" },
+  { href: "/dashboard/manajemen", label: "Manajemen", icon: Users, feature: null },
+  { href: "/dashboard/monitoring", label: "Monitoring", icon: MapPin, feature: "live_cctv" },
+  { href: "/dashboard/notifikasi", label: "Notifikasi", icon: Bell, feature: "notifikasi_wa" },
+  { href: "/dashboard/absensi", label: "Absensi Guru", icon: Activity, feature: "absensi_geofence" },
+  { href: "/dashboard/settings", label: "Pengaturan", icon: Settings, feature: null },
 ];
+
+const FREE_FEATURES = ["daily_report", "portofolio", "laporan"];
+
+function tierFeatures(tier: string | null, status: string | null): string[] {
+  if (!tier || tier === "gratis" || status === "expired" || status === "cancelled") return FREE_FEATURES;
+  if (tier === "pro") return [...FREE_FEATURES, "laporan_triwulan", "notifikasi_wa", "multi_guru_kelas", "live_cctv"];
+  if (tier === "enterprise") return [...FREE_FEATURES, "laporan_triwulan", "notifikasi_wa", "multi_guru_kelas", "live_cctv", "absensi_geofence", "sso_branding"];
+  return FREE_FEATURES;
+}
+
+function tierBadge(tier: string | null) {
+  if (!tier || tier === "gratis") return null;
+  const colors = tier === "pro" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700";
+  return <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${colors}`}>{tier.toUpperCase()}</span>;
+}
 
 export default function DashboardShell({
   profile,
+  subscription,
   children,
 }: {
-  profile: { id: string; nama: string; role: string; email?: string; schools: { name: string } | null };  // schools is null during onboarding (should not appear after redirect but keep safe)
+  profile: { id: string; nama: string; role: string; email?: string; schools: { name: string } | null };
+  subscription: { tier: string; status: string } | null;
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+
+  const allowedFeatures = tierFeatures(subscription?.tier ?? null, subscription?.status ?? null);
+  const NAV = ALL_NAV.filter(n => !n.feature || allowedFeatures.includes(n.feature));
 
   const handleLogout = async () => {
     const { createClient } = await import("@/utils/supabase/client");
@@ -41,12 +61,10 @@ export default function DashboardShell({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      {/* Sidebar */}
       <aside className={`fixed top-0 left-0 z-50 h-full w-64 bg-white border-r border-gray-100 transform transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}>
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <Logo size="sm" />
@@ -82,7 +100,10 @@ export default function DashboardShell({
               {profile.nama.charAt(0)}
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-gray-900 truncate">{profile.nama}</div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold text-gray-900 truncate">{profile.nama}</span>
+                {tierBadge(subscription?.tier ?? null)}
+              </div>
               <div className="text-xs text-gray-400 capitalize">{profile.role}</div>
             </div>
           </div>
@@ -96,7 +117,6 @@ export default function DashboardShell({
         </div>
       </aside>
 
-      {/* Main content */}
       <div className="lg:ml-64">
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-100">
           <div className="flex items-center justify-between px-4 sm:px-6 h-14">

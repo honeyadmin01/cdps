@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getTierLabel } from "@/utils/subscription";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -36,6 +37,14 @@ export default async function DashboardPage() {
     .select("*", { count: "exact", head: true })
     .eq("school_id", profile.school_id!);
 
+  const { data: subscription } = await supabase
+    .from("subscriptions")
+    .select("tier")
+    .eq("school_id", profile.school_id!)
+    .single();
+
+  const tierLabel = getTierLabel(subscription?.tier ?? "gratis");
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
       <div className="mb-6">
@@ -45,7 +54,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard label="Total Siswa" value={siswa ?? 0} icon="👶" />
         <StatCard label="Laporan Bulan Ini" value={reports ?? 0} icon="📋" />
-        <StatCard label="Paket" value="Gratis" icon="📦" />
+        <StatCard label="Paket" value={tierLabel} icon="📦" />
         <StatCard label="Sekolah" value={profile.schools?.name ?? "-"} icon="🏫" />
       </div>
       {siswa === 0 && (

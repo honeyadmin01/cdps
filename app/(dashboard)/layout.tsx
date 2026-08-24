@@ -34,8 +34,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   if (!profile?.school_id) redirect("/onboarding");
 
+  const { data: subscription } = await supabase
+    .from("subscriptions")
+    .select("*")
+    .eq("school_id", profile.school_id)
+    .single();
+
   return (
-    <DashboardShell profile={profile}>
+    <DashboardShell profile={profile} subscription={subscription}>
       {children}
     </DashboardShell>
   );

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Subscription } from "./subscription";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -25,7 +26,13 @@ export async function getDashboardAuth() {
     .single();
   if (!profile?.school_id) redirect("/onboarding");
 
-  return { supabase, user, profile, schoolId: profile.school_id };
+  const { data: subscription } = await supabase
+    .from("subscriptions")
+    .select("*")
+    .eq("school_id", profile.school_id)
+    .single();
+
+  return { supabase, user, profile, schoolId: profile.school_id, subscription: subscription as Subscription | null };
 }
 
 export function createAdminClient() {
