@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Building2, MapPin, Phone, Mail, Save, Loader2 } from "lucide-react";
+import { Building2, MapPin, Phone, Mail, Save, Loader2, CreditCard, ArrowRight } from "lucide-react";
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -86,6 +86,21 @@ export default function SettingsPage() {
           </button>
         </div>
       </form>
+
+      <a href="/dashboard/settings/subscription" className="mt-6 block bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-md transition-all group">
+        <div className="p-5 sm:p-6 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0 group-hover:bg-purple-100 transition-colors">
+              <CreditCard size={22} className="text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-bold text-gray-900">Paket & Langganan</h3>
+              <p className="text-xs text-gray-400">Kelola paket, upgrade, dan lihat status langganan</p>
+            </div>
+          </div>
+          <ArrowRight size={18} className="text-gray-300 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+        </div>
+      </a>
     </div>
   );
 }
