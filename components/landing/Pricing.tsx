@@ -65,7 +65,7 @@ const PLANS = [
     ],
     exclude: [],
     cta: "Hubungi Kami",
-    href: "#kontak",
+    href: "/kontak",
   },
 ];
 

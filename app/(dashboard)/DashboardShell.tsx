@@ -3,6 +3,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "@/components/Logo";
+import { TIER_FEATURES, type SubscriptionTier } from "@/utils/subscription";
 import {
   LayoutDashboard, ClipboardList, FolderOpen, BarChart3, Users,
   MapPin, Bell, Eye, Settings, LogOut, Menu, X, Activity, Video,
@@ -20,13 +21,9 @@ const ALL_NAV = [
   { href: "/dashboard/settings", label: "Pengaturan", icon: Settings, feature: null },
 ];
 
-const FREE_FEATURES = ["daily_report", "portofolio", "laporan"];
-
 function tierFeatures(tier: string | null, status: string | null): string[] {
-  if (!tier || tier === "gratis" || status === "expired" || status === "cancelled") return FREE_FEATURES;
-  if (tier === "pro") return [...FREE_FEATURES, "laporan_triwulan", "notifikasi_wa", "multi_guru_kelas", "live_cctv"];
-  if (tier === "enterprise") return [...FREE_FEATURES, "laporan_triwulan", "notifikasi_wa", "multi_guru_kelas", "live_cctv", "absensi_geofence", "sso_branding"];
-  return FREE_FEATURES;
+  if (!tier || tier === "gratis" || status === "expired" || status === "cancelled") return TIER_FEATURES.gratis;
+  return TIER_FEATURES[tier as SubscriptionTier] ?? TIER_FEATURES.gratis;
 }
 
 function tierBadge(tier: string | null) {

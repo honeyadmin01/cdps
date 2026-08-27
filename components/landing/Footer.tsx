@@ -13,9 +13,9 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div className="grid md:grid-cols-4 gap-8 mb-8">
           <div className="md:col-span-2">
-            <a href="/" aria-label="CDPS - Beranda">
+            <Link href="/" aria-label="CDPS - Beranda">
               <Logo size="md" />
-            </a>
+            </Link>
             <p className="text-sm leading-relaxed mt-4 max-w-sm">
               Child Development Portal System — platform all-in-one untuk memantau
               tumbuh kembang anak usia dini. Digunakan oleh 50+ sekolah di Indonesia.
@@ -33,11 +33,11 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-bold text-sm mb-4 uppercase tracking-wider">Menu</h4>
             <ul className="space-y-3 text-sm">
-              <li><a href="/#pricing" className="hover:text-white transition-colors">Harga</a></li>
-              <li><a href="/kontak" className="hover:text-white transition-colors">Kontak</a></li>
-              <li><a href="/blog" className="hover:text-white transition-colors">Blog</a></li>
-              <li><a href="/kebijakan-privasi" className="hover:text-white transition-colors">Kebijakan Privasi</a></li>
-              <li><a href="/syarat-ketentuan" className="hover:text-white transition-colors">Syarat &amp; Ketentuan</a></li>
+              <li><Link href="/#pricing" className="hover:text-white transition-colors">Harga</Link></li>
+              <li><Link href="/kontak" className="hover:text-white transition-colors">Kontak</Link></li>
+              <li><Link href="/blog" className="hover:text-white transition-colors">Blog</Link></li>
+              <li><Link href="/kebijakan-privasi" className="hover:text-white transition-colors">Kebijakan Privasi</Link></li>
+              <li><Link href="/syarat-ketentuan" className="hover:text-white transition-colors">Syarat &amp; Ketentuan</Link></li>
             </ul>
           </div>
 

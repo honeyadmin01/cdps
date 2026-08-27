@@ -76,10 +76,10 @@ export async function POST(req: Request) {
     hari_tidak_hadir: tidakHadir,
     persentase_kehadiran: totalHari > 0 ? Math.round((hadir / totalHari) * 100) : 0,
     mood_data: {
-      senang: reports?.filter(r => r.mood_datang === "Senang").length ?? 0,
-      biasa: reports?.filter(r => r.mood_datang === "Biasa").length ?? 0,
-      sedih: reports?.filter(r => r.mood_datang === "Sedih").length ?? 0,
-      lesu: reports?.filter(r => r.mood_datang === "Lesu").length ?? 0,
+      senang: reports?.filter(r => r.mood_datang === "senang").length ?? 0,
+      biasa: reports?.filter(r => r.mood_datang === "biasa").length ?? 0,
+      sedih: reports?.filter(r => r.mood_datang === "sedih").length ?? 0,
+      lesu: reports?.filter(r => r.mood_datang === "marah").length ?? 0,
     },
     ibadah_stats: reports?.flatMap(r => r.ibadah_checklist ?? []).reduce((acc: Record<string, number>, item: string) => {
       acc[item] = (acc[item] ?? 0) + 1;

@@ -1,6 +1,19 @@
 import type { Metadata } from "next";
+import { Nunito, Fredoka } from "next/font/google";
 import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
+
+const nunito = Nunito({
+  subsets: ["latin"],
+  variable: "--font-nunito",
+  display: "swap",
+});
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  variable: "--font-fredoka",
+  display: "swap",
+});
 
 const baseUrl = "https://cdps.lumizo.my.id";
 
@@ -82,7 +95,6 @@ export const metadata: Metadata = {
     canonical: baseUrl,
   },
   other: {
-    "google-site-verification": "isi_kode_verifikasi_dari_google_search_console",
     "theme-color": "#6741D9",
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "black-translucent",
@@ -96,11 +108,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="h-full scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
+    <html lang="id" className={`h-full scroll-smooth ${nunito.variable} ${fredoka.variable}`}>
       <body className="min-h-full flex flex-col">
         {children}
         <CookieConsent />

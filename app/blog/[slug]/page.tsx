@@ -7,6 +7,49 @@ import SiteFooter from "@/components/SiteFooter";
 import { blogPosts } from "@/lib/blog-posts";
 import { Icon } from "@/components/decorative/FeatureIcon";
 
+function renderInline(text: string): React.ReactNode {
+  // Handle **bold** and [link](url) within a paragraph
+  const parts: React.ReactNode[] = [];
+  let remaining = text;
+  let key = 0;
+
+  while (remaining.length > 0) {
+    // Match **bold**
+    const boldMatch = remaining.match(/\*\*(.+?)\*\*/);
+    // Match [text](url)
+    const linkMatch = remaining.match(/\[([^\]]+)\]\(([^)]+)\)/);
+
+    let nextMatch: { index: number; length: number; node: React.ReactNode } | null = null;
+
+    if (boldMatch && (!linkMatch || boldMatch.index! < linkMatch.index!)) {
+      nextMatch = {
+        index: boldMatch.index!,
+        length: boldMatch[0].length,
+        node: <strong key={key++} className="font-semibold text-gray-900">{boldMatch[1]}</strong>,
+      };
+    } else if (linkMatch) {
+      nextMatch = {
+        index: linkMatch.index!,
+        length: linkMatch[0].length,
+        node: <a key={key++} href={linkMatch[2]} className="text-primary hover:underline">{linkMatch[1]}</a>,
+      };
+    }
+
+    if (!nextMatch) {
+      parts.push(remaining);
+      break;
+    }
+
+    if (nextMatch.index > 0) {
+      parts.push(remaining.slice(0, nextMatch.index));
+    }
+    parts.push(nextMatch.node);
+    remaining = remaining.slice(nextMatch.index + nextMatch.length);
+  }
+
+  return parts;
+}
+
 function BlogContent({ content }: { content: string[] }) {
   return (
     <>
@@ -14,20 +57,27 @@ function BlogContent({ content }: { content: string[] }) {
         if (block.startsWith("### ")) {
           return (
             <h3 key={i} className="text-xl font-bold text-gray-900 mt-8 mb-3">
-              {block.slice(4)}
+              {renderInline(block.slice(4))}
             </h3>
           );
         }
         if (block.startsWith("## ")) {
           return (
             <h2 key={i} className="text-2xl font-bold text-gray-900 mt-10 mb-4">
-              {block.slice(3)}
+              {renderInline(block.slice(3))}
             </h2>
+          );
+        }
+        if (block.startsWith("- ") || block.startsWith("• ")) {
+          return (
+            <li key={i} className="text-gray-600 leading-relaxed ml-4 list-disc">
+              {renderInline(block.slice(2))}
+            </li>
           );
         }
         return (
           <p key={i} className="text-gray-600 leading-relaxed mb-5 text-base lg:text-lg">
-            {block}
+            {renderInline(block)}
           </p>
         );
       })}

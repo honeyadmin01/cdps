@@ -24,12 +24,22 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    await getDashboardAuth();
+    const { supabase, schoolId } = await getDashboardAuth();
     const body = await req.json();
     const { id, ...updates } = body;
     if (!id) return NextResponse.json({ error: "ID kelas diperlukan" }, { status: 400 });
+
+    // Verify the class belongs to this school
+    const { data: existing } = await supabase
+      .from("classes")
+      .select("id")
+      .eq("id", id)
+      .eq("school_id", schoolId)
+      .single();
+    if (!existing) return NextResponse.json({ error: "Kelas tidak ditemukan" }, { status: 404 });
+
     const admin = createAdminClient();
-    const { error } = await admin.from("classes").update(updates).eq("id", id);
+    const { error } = await admin.from("classes").update(updates).eq("id", id).eq("school_id", schoolId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
   } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }

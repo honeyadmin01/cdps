@@ -1,10 +1,21 @@
-import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "@/utils/rate-limit";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+function getClientIp(req: Request): string {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+}
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const { allowed, retryAfterMs } = checkRateLimit(`login:${ip}`);
+  if (!allowed) {
+    return NextResponse.redirect(
+      new URL(`/login?error=Terlalu+banyak+percobaan.+Coba+lagi+dalam+${Math.ceil(retryAfterMs / 1000)}+detik.`, req.url),
+      { status: 303 },
+    );
+  }
+
   try {
     const ct = req.headers.get("content-type") || "";
 
@@ -29,9 +40,24 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: { persistSession: false },
-    });
+    const response = NextResponse.redirect(new URL("/dashboard", req.url), { status: 303 });
+
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return [];
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options),
+            );
+          },
+        },
+      },
+    );
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
@@ -52,22 +78,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const { access_token, refresh_token, expires_at } = data.session;
-
-    const sessionData = JSON.stringify({
-      access_token,
-      refresh_token,
-      expires_at,
-    });
-
-    const response = NextResponse.redirect(new URL("/dashboard", req.url), { status: 303 });
-    response.cookies.set("sb", sessionData, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
     return response;
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Terjadi kesalahan server";

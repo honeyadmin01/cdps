@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, ArrowRight, Crown } from "lucide-react";
+import { hasFeature, type Subscription, TIER_FEATURES } from "@/utils/subscription";
 
 interface FeatureGateProps {
   feature: string;
@@ -17,17 +18,16 @@ const FEATURE_META: Record<string, { name: string; requiredTier: string }> = {
   sso_branding: { name: "SSO & Branding Khusus", requiredTier: "Enterprise" },
 };
 
-const FREE_FEATURES = ["daily_report", "portofolio", "laporan"];
-
-function hasAccess(tier: string | null, feature: string): boolean {
-  if (!tier || tier === "gratis") return FREE_FEATURES.includes(feature);
-  if (tier === "pro") return [...FREE_FEATURES, "laporan_triwulan", "notifikasi_wa", "multi_guru_kelas", "live_cctv"].includes(feature);
-  if (tier === "enterprise") return true;
-  return FREE_FEATURES.includes(feature);
+function tierFromName(tier: string | null): Subscription | null {
+  if (!tier || tier === "gratis") return { id: "", school_id: "", tier: "gratis", status: "active", max_students: 5, max_teachers: 3, features: TIER_FEATURES.gratis, started_at: null, expires_at: null };
+  if (tier === "pro") return { id: "", school_id: "", tier: "pro", status: "active", max_students: 50, max_teachers: 20, features: TIER_FEATURES.pro, started_at: null, expires_at: null };
+  if (tier === "enterprise") return { id: "", school_id: "", tier: "enterprise", status: "active", max_students: 999999, max_teachers: 999999, features: TIER_FEATURES.enterprise, started_at: null, expires_at: null };
+  return null;
 }
 
 export default function FeatureGate({ feature, tier, children }: FeatureGateProps) {
-  if (hasAccess(tier, feature)) {
+  const sub = tierFromName(tier);
+  if (hasFeature(sub, feature)) {
     return <>{children}</>;
   }
 
@@ -54,4 +54,4 @@ export default function FeatureGate({ feature, tier, children }: FeatureGateProp
   );
 }
 
-export { hasAccess, FEATURE_META };
+export { FEATURE_META };

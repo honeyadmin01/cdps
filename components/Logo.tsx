@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function Logo({
   size = "md",
   className = "",
@@ -9,11 +11,14 @@ export default function Logo({
 
   return (
     <div className={`inline-flex items-center ${className}`}>
-      <img
+      <Image
         src="/logo.png"
         alt="CDPS - Child Development Portal System"
-        style={{ height: h, width: "auto" }}
+        width={h * 3}
+        height={h}
+        priority
         className="object-contain"
+        style={{ height: h, width: "auto" }}
       />
     </div>
   );
