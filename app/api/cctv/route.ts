@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDashboardAuth, createAdminClient } from "@/utils/dashboard-auth";
+import { getDashboardAuth } from "@/utils/dashboard-auth";
 import { hasFeature } from "@/utils/subscription";
 
 export async function GET(req: Request) {
@@ -25,6 +25,8 @@ export async function POST(req: Request) {
   const auth = await getDashboardAuth();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  if (auth.profile.role !== "admin") return NextResponse.json({ error: "Khusus admin sekolah" }, { status: 403 });
+
   if (!hasFeature(auth.subscription, "live_cctv")) {
     return NextResponse.json({ error: "Fitur ini membutuhkan paket Pro atau Enterprise" }, { status: 403 });
   }
@@ -36,9 +38,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "nama dan stream_url wajib diisi" }, { status: 400 });
   }
 
-  const admin = createAdminClient();
 
-  const { data, error } = await admin
+  const { data, error } = await auth.supabase
     .from("cctv_cameras")
     .insert({
       school_id: auth.schoolId,
@@ -58,6 +59,8 @@ export async function PUT(req: Request) {
   const auth = await getDashboardAuth();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  if (auth.profile.role !== "admin") return NextResponse.json({ error: "Khusus admin sekolah" }, { status: 403 });
+
   if (!hasFeature(auth.subscription, "live_cctv")) {
     return NextResponse.json({ error: "Fitur ini membutuhkan paket Pro atau Enterprise" }, { status: 403 });
   }
@@ -67,9 +70,8 @@ export async function PUT(req: Request) {
 
   if (!id) return NextResponse.json({ error: "id wajib diisi" }, { status: 400 });
 
-  const admin = createAdminClient();
 
-  const { data, error } = await admin
+  const { data, error } = await auth.supabase
     .from("cctv_cameras")
     .update({ nama, stream_url, location, is_active })
     .eq("id", id)
@@ -86,6 +88,8 @@ export async function DELETE(req: Request) {
   const auth = await getDashboardAuth();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  if (auth.profile.role !== "admin") return NextResponse.json({ error: "Khusus admin sekolah" }, { status: 403 });
+
   if (!hasFeature(auth.subscription, "live_cctv")) {
     return NextResponse.json({ error: "Fitur ini membutuhkan paket Pro atau Enterprise" }, { status: 403 });
   }
@@ -94,9 +98,8 @@ export async function DELETE(req: Request) {
   const id = searchParams.get("id");
   if (!id) return NextResponse.json({ error: "id wajib diisi" }, { status: 400 });
 
-  const admin = createAdminClient();
 
-  const { error } = await admin
+  const { error } = await auth.supabase
     .from("cctv_cameras")
     .delete()
     .eq("id", id)

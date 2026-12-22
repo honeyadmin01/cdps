@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@/utils/supabase/client";
 import { Activity, MapPin, Clock, CheckCircle, LogIn, LogOut } from "lucide-react";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Attendance {
   id: string;
@@ -31,7 +29,7 @@ export default function AbsensiPage() {
   const [locationError, setLocationError] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
+  const supabase = createClient();
 
   useEffect(() => {
     getProfile();

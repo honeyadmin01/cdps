@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDashboardAuth, createAdminClient } from "@/utils/dashboard-auth";
+import { getDashboardAuth } from "@/utils/dashboard-auth";
 import { hasFeature } from "@/utils/subscription";
 
 export async function GET(req: Request) {
@@ -40,10 +40,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "judul dan pesan wajib diisi" }, { status: 400 });
   }
 
-  const admin = createAdminClient();
 
   // Insert notifikasi
-  const { data, error } = await admin
+  const { data, error } = await auth.supabase
     .from("notifications")
     .insert({
       school_id: auth.schoolId,
@@ -60,12 +59,5 @@ export async function POST(req: Request) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // TODO: Integrasikan dengan WhatsApp API (Fonnte/Wablas/etc)
-  // Untuk sekarang, tandai sebagai "sent" untuk demo
-  await admin
-    .from("notifications")
-    .update({ status: "sent", sent_at: new Date().toISOString() })
-    .eq("id", data.id);
-
-  return NextResponse.json({ ...data, status: "sent" });
+  return NextResponse.json(data);
 }

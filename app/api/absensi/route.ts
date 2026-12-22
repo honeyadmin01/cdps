@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDashboardAuth, createAdminClient } from "@/utils/dashboard-auth";
+import { getDashboardAuth } from "@/utils/dashboard-auth";
 import { hasFeature } from "@/utils/subscription";
 
 function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -57,13 +57,13 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { profile_id, action, lat, lng } = body;
+  const { action, lat, lng } = body;
+  const profile_id = auth.user.id;
 
   if (!profile_id || !action) {
     return NextResponse.json({ error: "profile_id dan action wajib diisi" }, { status: 400 });
   }
 
-  const admin = createAdminClient();
   const today = new Date().toISOString().split("T")[0];
 
   // Check geofence - for now, accept any location within 100m of school
@@ -74,7 +74,7 @@ export async function POST(req: Request) {
   }
 
   if (action === "check_in") {
-    const { data: existing } = await admin
+    const { data: existing } = await auth.supabase
       .from("attendance")
       .select("id")
       .eq("profile_id", profile_id)
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Sudah check-in hari ini" }, { status: 400 });
     }
 
-    const { data, error } = await admin
+    const { data, error } = await auth.supabase
       .from("attendance")
       .insert({
         profile_id,
@@ -103,7 +103,7 @@ export async function POST(req: Request) {
   }
 
   if (action === "check_out") {
-    const { data: existing } = await admin
+    const { data: existing } = await auth.supabase
       .from("attendance")
       .select("id, check_in")
       .eq("profile_id", profile_id)
@@ -114,7 +114,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Belum check-in hari ini" }, { status: 400 });
     }
 
-    const { data, error } = await admin
+    const { data, error } = await auth.supabase
       .from("attendance")
       .update({ check_out: new Date().toISOString() })
       .eq("id", existing.id)

@@ -1,37 +1,19 @@
-import { createServerClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { createClient } from "./supabase/server";
 import { redirect } from "next/navigation";
 import { Subscription } from "./subscription";
 
 export async function getDashboardAuth() {
-  const cookieStore = await cookies();
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
-        },
-      },
-    },
-  );
-
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("*, schools(name)")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
+  if (error) throw error;
+  if (profile && (!profile.is_active || profile.role === "orang_tua")) redirect("/login?error=Akses+dashboard+dibatasi");
   if (!profile?.school_id) redirect("/onboarding");
 
   const { data: subscription } = await supabase
@@ -41,12 +23,4 @@ export async function getDashboardAuth() {
     .single();
 
   return { supabase, user, profile, schoolId: profile.school_id, subscription: subscription as Subscription | null };
-}
-
-export function createAdminClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } },
-  );
 }

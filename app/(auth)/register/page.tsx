@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function RegisterPage() {
@@ -9,7 +8,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const router = useRouter();
+  const [message, setMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +29,7 @@ export default function RegisterPage() {
       return;
     }
 
+    setMessage(data.message);
     setSuccess(true);
   };
 
@@ -44,7 +44,7 @@ export default function RegisterPage() {
           </div>
           <h2 className="text-lg font-bold text-gray-900 mb-2">Pendaftaran Berhasil!</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Silakan cek email Anda untuk verifikasi, lalu masuk.
+            {message}
           </p>
           <Link
             href="/login"

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDashboardAuth, createAdminClient } from "@/utils/dashboard-auth";
+import { getDashboardAuth } from "@/utils/dashboard-auth";
 import { hasFeature } from "@/utils/subscription";
 
 export async function GET(req: Request) {
@@ -26,6 +26,8 @@ export async function PUT(req: Request) {
   const auth = await getDashboardAuth();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  if (auth.profile.role !== "admin") return NextResponse.json({ error: "Khusus admin sekolah" }, { status: 403 });
+
   if (!hasFeature(auth.subscription, "sso_branding")) {
     return NextResponse.json({ error: "Fitur ini membutuhkan paket Enterprise" }, { status: 403 });
   }
@@ -33,9 +35,8 @@ export async function PUT(req: Request) {
   const body = await req.json();
   const { primary_color, logo_url, custom_domain, sso_enabled, sso_provider, footer_text } = body;
 
-  const admin = createAdminClient();
 
-  const { data, error } = await admin
+  const { data, error } = await auth.supabase
     .from("school_branding")
     .upsert({
       school_id: auth.schoolId,

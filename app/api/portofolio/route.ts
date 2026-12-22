@@ -1,5 +1,6 @@
+import { writableFields, portofolioFields } from "@/utils/school-input";
 import { NextResponse } from "next/server";
-import { getDashboardAuth, createAdminClient } from "@/utils/dashboard-auth";
+import { getDashboardAuth } from "@/utils/dashboard-auth";
 
 export async function GET(req: Request) {
   try {
@@ -22,14 +23,13 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { schoolId, user } = await getDashboardAuth();
+    const { supabase, schoolId, user } = await getDashboardAuth();
     const body = await req.json();
     if (!body.student_id || !body.tanggal) return NextResponse.json({ error: "Siswa dan tanggal wajib" }, { status: 400 });
 
-    const admin = createAdminClient();
-    const { data, error } = await admin.from("portfolios").insert({
+    const { data, error } = await supabase.from("portfolios").insert({
       school_id: schoolId,
-      ...body,
+      ...writableFields(body, portofolioFields),
       created_by: user.id,
     }).select().single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

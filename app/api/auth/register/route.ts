@@ -25,62 +25,26 @@ export async function POST(req: Request) {
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
       return NextResponse.json({ error: "Konfigurasi database belum lengkap." }, { status: 500 });
     }
 
-    if (!serviceRoleKey) {
-      const supabase = createClient(supabaseUrl, supabaseKey, {
-        auth: { autoRefreshToken: false, persistSession: false },
-      });
-      const { error } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { nama, role: "admin" } },
-      });
-      if (error) {
-        return NextResponse.json({
-          error: error.message === "User already registered" ? "Email sudah terdaftar" : error.message,
-        }, { status: 400 });
-      }
-      return NextResponse.json({ success: true, message: "Cek email untuk konfirmasi" });
-    }
-
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
+    const supabase = createClient(supabaseUrl, supabaseKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-
-    const { data, error } = await admin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: { nama, role: "admin" },
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: { data: { nama } },
     });
-
     if (error) {
-      return NextResponse.json({
-        error: error.message === "User already registered" ? "Email sudah terdaftar" : error.message,
-      }, { status: 400 });
+      return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
-    if (data?.user?.id) {
-      const { error: profileError } = await admin
-        .from("profiles")
-        .upsert({
-          id: data.user.id,
-          nama,
-          email,
-          role: "admin",
-          is_active: true,
-        }, { onConflict: "id" });
-
-      if (profileError) {
-        console.error("Profile creation failed:", profileError);
-      }
-    }
-
-    return NextResponse.json({ success: true });
+    return NextResponse.json({
+      success: true,
+      message: data.session ? "Silakan masuk untuk membuat sekolah." : "Silakan cek email Anda untuk verifikasi, lalu masuk.",
+    });
   } catch (err) {
     return NextResponse.json({
       error: err instanceof Error ? err.message : "Terjadi kesalahan server",

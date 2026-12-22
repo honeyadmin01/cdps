@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { createClient } from "@/utils/supabase/client";
 
 export default function OnboardingPage() {
   const [form, setForm] = useState({ name: "", address: "", phone: "" });
@@ -95,9 +95,12 @@ export default function OnboardingPage() {
           </form>
 
           <p className="mt-6 text-center text-sm text-gray-500">
-            <Link href="/api/auth/logout" className="text-primary hover:underline font-semibold">
+            <button type="button" onClick={async () => {
+              await createClient().auth.signOut();
+              router.replace("/login");
+            }} className="text-primary hover:underline font-semibold">
               Keluar
-            </Link>
+            </button>
           </p>
         </div>
       </div>

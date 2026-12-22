@@ -1,12 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@/utils/supabase/client";
 import { CreditCard, Check, Lock, ArrowRight } from "lucide-react";
 import { TIER_FEATURES, getTierLabel } from "@/utils/subscription";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Subscription {
   id: string;
@@ -54,7 +52,7 @@ export default function SubscriptionPage() {
   const [loading, setLoading] = useState(true);
   const [studentCount, setStudentCount] = useState(0);
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
+  const supabase = createClient();
 
   useEffect(() => {
     fetchData();

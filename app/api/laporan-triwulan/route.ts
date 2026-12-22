@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDashboardAuth, createAdminClient } from "@/utils/dashboard-auth";
+import { getDashboardAuth } from "@/utils/dashboard-auth";
 import { hasFeature } from "@/utils/subscription";
 
 export async function GET(req: Request) {
@@ -47,7 +47,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "student_id, tahun, triwulan wajib diisi" }, { status: 400 });
   }
 
-  const admin = createAdminClient();
 
   // Hitung tanggal range
   const startMonth = (triwulan - 1) * 3;
@@ -56,7 +55,7 @@ export async function POST(req: Request) {
   const endDate = endMonth >= 12 ? `${parseInt(tahun) + 1}-01-01` : `${tahun}-${String(endMonth + 1).padStart(2, "0")}-01`;
 
   // Ambil daily reports dalam range
-  const { data: reports } = await admin
+  const { data: reports } = await auth.supabase
     .from("daily_reports")
     .select("*")
     .eq("student_id", student_id)
@@ -88,13 +87,13 @@ export async function POST(req: Request) {
   };
 
   // Generate ringkasan
-  const siswaData = await admin.from("students").select("nama").eq("id", student_id).single();
+  const siswaData = await auth.supabase.from("students").select("nama").eq("id", student_id).single();
   const namaSiswa = siswaData.data?.nama ?? "Siswa";
   const ringkasan = `Laporan triwulan ${triwulan} tahun ${tahun} untuk ${namaSiswa}. ` +
     `Kehadiran: ${hadir} dari ${totalHari} hari (${aspekData.persentase_kehadiran}%). ` +
     `Mood terbanyak: ${Object.entries(aspekData.mood_data).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "-"}.`;
 
-  const { data, error } = await admin
+  const { data, error } = await auth.supabase
     .from("quarterly_reports")
     .upsert({
       school_id: auth.schoolId,
