@@ -20,20 +20,27 @@ export async function GET(request: Request) {
 
   const legacyMatch = LEGACY_SUPABASE_PATH.exec(path);
   const cpanelMatch = CPANEL_MEDIA_PATH.exec(path);
-  const schoolId = legacyMatch?.[1] ?? profile.school_id;
   const studentId = legacyMatch?.[3] ?? cpanelMatch?.[1] ?? "";
-  if (!schoolId || !studentId) return NextResponse.json({ error: "Lokasi foto tidak valid." }, { status: 400 });
+  if (!studentId) return NextResponse.json({ error: "Lokasi foto tidak valid." }, { status: 400 });
   if (profile.role === "orang_tua") {
-    const { data: link } = await db.from("parent_student_links").select("student_id")
-      .eq("parent_id", user.id).eq("student_id", studentId).eq("school_id", schoolId).maybeSingle();
-    const { data: portfolio } = await db.from("portfolios").select("id")
-      .eq("student_id", studentId).eq("school_id", schoolId).contains("media_urls", [path]).limit(1).maybeSingle();
-    if (!link || !portfolio) return NextResponse.json({ error: "Foto tidak ditemukan atau akses sudah dicabut." }, { status: 404 });
+    const { data: link } = await db.from("parent_student_links").select("school_id")
+      .eq("parent_id", user.id).eq("student_id", studentId).maybeSingle();
+    if (!link || (legacyMatch && link.school_id !== legacyMatch[1])) {
+      return NextResponse.json({ error: "Anak tidak tertaut ke akun orang tua ini." }, { status: 404 });
+    }
+    const { data: portfolios } = await db.from("portfolios").select("media_urls")
+      .eq("student_id", studentId).eq("school_id", link.school_id).limit(100);
+    const attached = (portfolios ?? []).some((item) => Array.isArray(item.media_urls)
+      && item.media_urls.some((entry: unknown) => entry === path
+        || (entry && typeof entry === "object" && "path" in entry && (entry as { path: unknown }).path === path)
+        || (entry && typeof entry === "object" && "url" in entry && (entry as { url: unknown }).url === path)));
+    if (!attached) return NextResponse.json({ error: "Foto belum tertaut ke portofolio." }, { status: 404 });
   } else {
-    if (profile.school_id !== schoolId) return NextResponse.json({ error: "Akses foto ditolak." }, { status: 404 });
-    const { data: student } = await db.from("students").select("id")
-      .eq("id", studentId).eq("school_id", schoolId).maybeSingle();
-    if (!student) return NextResponse.json({ error: "Siswa foto tidak ditemukan di sekolah ini." }, { status: 404 });
+    const { data: student } = await db.from("students").select("id,school_id")
+      .eq("id", studentId).maybeSingle();
+    if (!student || (legacyMatch && student.school_id !== legacyMatch[1])) {
+      return NextResponse.json({ error: "Siswa foto tidak ditemukan di sekolah ini." }, { status: 404 });
+    }
   }
 
   if (LEGACY_SUPABASE_PATH.test(path)) {
