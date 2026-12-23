@@ -1,107 +1,23 @@
-"use client";
-
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import FeatureIcon from "@/components/decorative/FeatureIcon";
-
 const AUDIENCES = [
-  {
-    key: "sekolah",
-    title: "Sekolah",
-    desc: "Solusi manajemen data siswa dan branding sekolah dalam satu portal.",
-    items: [
-      "Sistem manajemen data siswa terpusat",
-      "Laporan perkembangan otomatis",
-      "Komunikasi efektif dengan orang tua",
-      "Branding sekolah melalui portal",
-    ],
-    bg: "bg-primary",
-    badge: "bg-white/20 text-white",
-    iconColor: "text-white",
-    rot: "-rotate-2",
-  },
-  {
-    key: "guru",
-    title: "Guru",
-    desc: "Workflow lebih cepat, rekap otomatis, dan fokus ke hal yang benar-benar penting.",
-    items: [
-      "Input daily report cepat & mudah",
-      "Upload portofolio foto/video",
-      "Buat laporan triwulan otomatis",
-      "Absensi dengan geofence",
-    ],
-    bg: "bg-secondary",
-    badge: "bg-white/20 text-white",
-    iconColor: "text-white",
-    rot: "rotate-1",
-  },
-  {
-    key: "ortu",
-    title: "Orang Tua",
-    desc: "Pantau tumbuh kembang buah hati secara real-time, kapan saja dan di mana saja.",
-    items: [
-      "Pantau aktivitas anak real-time",
-      "Lihat portofolio kegiatan",
-      "Terima notifikasi otomatis",
-      "Akses CCTV langsung dari HP",
-    ],
-    bg: "bg-accent",
-    badge: "bg-primary/10 text-primary",
-    iconColor: "text-primary",
-    rot: "rotate-3",
-  },
+  { title: "Pengelola sekolah", description: "Lihat data siswa, aktivitas kelas, dan dokumentasi sekolah dari satu dashboard.", label: "Kelola sekolah", tone: "bg-[#F1EEFF] text-primary" },
+  { title: "Guru", description: "Catat kegiatan dan perkembangan anak dengan alur kerja yang mudah diikuti.", label: "Catat aktivitas", tone: "bg-[#E7F6F3] text-[#087D78]" },
+  { title: "Orang tua", description: "Buka laporan terbit dan portofolio anak lewat akun pribadi.", label: "Ikuti perkembangan", tone: "bg-[#FFF5D9] text-[#8B6800]" },
 ];
-
-function AudienceCard({ a, index }: { a: typeof AUDIENCES[number]; index: number }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-60px" });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 50 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.5, delay: index * 0.15 }}
-      className={`${a.bg} rounded-3xl p-8 lg:p-10 ${a.rot} hover:rotate-0 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl`}
-    >
-      <div className="mb-6">
-        <FeatureIcon name={a.key} className={a.iconColor} />
-      </div>
-      <h3 className={`text-2xl font-bold mb-2 ${a.key === "ortu" ? "text-primary" : "text-white"}`}>{a.title}</h3>
-      <p className={`text-sm mb-6 leading-relaxed ${a.key === "ortu" ? "text-primary/70" : "text-white/70"}`}>{a.desc}</p>
-      <ul className="space-y-3">
-        {a.items.map((item) => (
-          <li key={item} className="flex items-start gap-3 text-sm">
-            <span className={`flex-shrink-0 mt-0.5 ${a.key === "ortu" ? "text-primary" : "text-white"}`}>✦</span>
-            <span className={`${a.key === "ortu" ? "text-primary/80" : "text-white/80"}`}>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </motion.div>
-  );
-}
 
 export default function ForWho() {
   return (
-    <section aria-label="Untuk Siapa CDPS" className="py-20 sm:py-28 bg-white relative overflow-hidden">
-      <div className="absolute top-20 right-10 w-72 h-72 rounded-full bg-primary-pale opacity-50 blur-3xl pointer-events-none" aria-hidden="true" />
-      <div className="absolute bottom-20 left-10 w-96 h-96 rounded-full bg-accent/10 blur-3xl pointer-events-none" aria-hidden="true" />
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Solusi untuk Semua Pihak
-          </h2>
-          <p className="text-gray-500 text-base lg:text-lg max-w-2xl mx-auto">
-            CDPS dirancang untuk memenuhi kebutuhan sekolah, guru, dan orang tua dalam
-            satu platform terpadu.
-          </p>
+    <section aria-label="Untuk siapa CDPS" className="bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Satu portal, tiga peran</p><h2 className="mt-3 max-w-xl text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">Setiap orang mendapat tampilan sesuai tugasnya.</h2></div>
+          <p className="max-w-md text-sm leading-6 text-gray-600">Sekolah tetap mengelola akses dan informasi. Guru mencatat kegiatan, orang tua melihat informasi anak yang dibagikan.</p>
         </div>
-
-        <div className="grid md:grid-cols-3 gap-8 lg:gap-12 items-start">
-          {AUDIENCES.map((a, i) => (
-            <AudienceCard key={a.key} a={a} index={i} />
-          ))}
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {AUDIENCES.map((audience, index) => <article key={audience.title} className="rounded-2xl border border-gray-200 p-5 sm:p-6">
+            <span className={`inline-flex rounded-lg px-3 py-1.5 text-[11px] font-semibold ${audience.tone}`}>{audience.label}</span>
+            <div className="mt-6 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-gray-100 text-xs font-bold text-gray-600">0{index + 1}</span><h3 className="text-lg font-bold text-gray-900">{audience.title}</h3></div>
+            <p className="mt-3 text-sm leading-6 text-gray-600">{audience.description}</p>
+          </article>)}
         </div>
       </div>
     </section>

@@ -17,8 +17,7 @@ export default function Footer() {
               <Logo size="md" />
             </Link>
             <p className="text-sm leading-relaxed mt-4 max-w-sm">
-              Child Development Portal System — platform all-in-one untuk memantau
-              tumbuh kembang anak usia dini. Digunakan oleh 50+ sekolah di Indonesia.
+              Child Development Portal System untuk membantu daycare dan sekolah anak usia dini mengelola laporan, portofolio, serta akses orang tua.
             </p>
             <div className="flex items-center gap-3 mt-6">
               <a href="mailto:cdps@lumizo.my.id" className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="Email">
@@ -33,7 +32,7 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-bold text-sm mb-4 uppercase tracking-wider">Menu</h4>
             <ul className="space-y-3 text-sm">
-              <li><Link href="/#pricing" className="hover:text-white transition-colors">Harga</Link></li>
+              <li><Link href="/#harga" className="hover:text-white transition-colors">Harga</Link></li>
               <li><Link href="/kontak" className="hover:text-white transition-colors">Kontak</Link></li>
               <li><Link href="/blog" className="hover:text-white transition-colors">Blog</Link></li>
               <li><Link href="/kebijakan-privasi" className="hover:text-white transition-colors">Kebijakan Privasi</Link></li>

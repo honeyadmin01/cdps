@@ -7,17 +7,17 @@ import { Icon } from "@/components/decorative/FeatureIcon";
 const FAQS = [
   {
     q: "Apa itu CDPS?",
-    a: "CDPS (Child Development Portal System) adalah platform all-in-one untuk sekolah anak usia dini dalam mengelola dan memantau perkembangan anak. Mulai dari daily report, portofolio digital, laporan triwulan, hingga CCTV.",
+    a: "CDPS membantu daycare dan sekolah anak usia dini mengelola catatan harian, portofolio kegiatan, data sekolah, dan akses portal orang tua.",
     color: "#6741D9",
   },
   {
     q: "Berapa biaya berlangganan CDPS?",
-    a: "Kami menawarkan paket yang fleksibel sesuai kebutuhan sekolah. Hubungi tim kami untuk informasi harga dan demo khusus.",
+    a: "Paket Gratis dan Pro ditampilkan di halaman ini. Untuk memastikan batas dan kebutuhan sekolah sesuai, hubungi kami sebelum berlangganan.",
     color: "#04B5BB",
   },
   {
     q: "Apakah data aman?",
-    a: "Keamanan data adalah prioritas utama. Semua data terenkripsi dan disimpan di database yang aman. Hanya pihak yang berwenang (sekolah, guru, orang tua) yang bisa mengakses data terkait.",
+    a: "Akses dibatasi berdasarkan akun dan peran. Orang tua hanya dapat melihat informasi anak yang ditautkan oleh sekolah. Sekolah tetap bertanggung jawab mengelola akun dan izin akses.",
     color: "#6741D9",
   },
   {
@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: "Bagaimana cara mendaftarkan sekolah?",
-    a: "Hubungi kami melalui WhatsApp atau email. Tim kami akan membantu setup portal dengan branding sekolah Anda dalam waktu 1-2 hari kerja.",
+    a: "Mulai dengan melihat demo, lalu hubungi tim CDPS untuk membahas kebutuhan, paket, dan langkah penyiapan sekolah.",
     color: "#6741D9",
   },
 ];
@@ -41,7 +41,7 @@ export default function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section id="kontak" aria-label="Pertanyaan Umum tentang CDPS" className="py-20 sm:py-28 bg-cream relative overflow-hidden">
+    <section id="faq" aria-label="Pertanyaan Umum tentang CDPS" className="relative overflow-hidden bg-[#FFFDF7] py-16 sm:py-20">
       <div className="absolute top-0 right-0 w-64 h-64 bg-primary-pale rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2 pointer-events-none" aria-hidden="true" />
 
       <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

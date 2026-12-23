@@ -13,42 +13,34 @@ export default function LandingPage() {
   return (
     <>
       <JsonLd />
-      <nav aria-label="Navigasi utama" className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100/50">
+      <nav aria-label="Navigasi utama" className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <a href="/" aria-label="CDPS - Beranda">
             <Logo size="sm" />
           </a>
-          <div className="flex items-center gap-4 sm:gap-6">
-            <a href="/blog" className="text-sm text-gray-500 hover:text-primary font-medium hidden sm:block transition-colors">
-              Blog
-            </a>
-            <a href="#pricing" className="text-sm text-gray-500 hover:text-primary font-medium hidden sm:block transition-colors">
-              Harga
-            </a>
-            <a href="/kontak" className="text-sm text-gray-500 hover:text-primary font-medium hidden sm:block transition-colors">
-              Kontak
-            </a>
-            <a href="#fitur" className="text-sm text-gray-500 hover:text-primary font-medium hidden sm:block transition-colors">
-              Fitur
-            </a>
+          <div className="flex items-center gap-3 sm:gap-6">
+            <a href="#fitur" className="hidden text-sm font-medium text-gray-600 transition-colors hover:text-primary sm:block">Fitur</a>
+            <a href="#cara-kerja" className="hidden text-sm font-medium text-gray-600 transition-colors hover:text-primary md:block">Cara Kerja</a>
+            <a href="#harga" className="hidden text-sm font-medium text-gray-600 transition-colors hover:text-primary sm:block">Harga</a>
+            <a href="/kontak" className="hidden text-sm font-medium text-gray-600 transition-colors hover:text-primary md:block">Kontak</a>
             <a
               href="/demo"
-              className="bg-accent hover:bg-accent-dark text-primary text-sm font-bold px-5 py-2 rounded-full transition-all hover:shadow-lg hover:shadow-accent/30"
+              className="rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary-light sm:px-5 sm:text-sm"
             >
-              Coba Demo
+              Lihat Demo
             </a>
           </div>
         </div>
       </nav>
 
       <main className="flex-1">
-        <div className="pt-16">
+        <div>
           <Hero />
+          <DemoPreview />
           <Features />
           <ForWho />
           <HowItWorks />
           <Pricing />
-          <DemoPreview />
           <FAQ />
         </div>
       </main>

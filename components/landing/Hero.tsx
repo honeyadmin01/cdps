@@ -1,135 +1,64 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { BlobPrimary } from "@/components/decorative/Blob";
-import { Icon } from "@/components/decorative/FeatureIcon";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.12 },
-  },
-};
+const QUICK_POINTS = ["Laporan harian", "Portofolio anak", "Portal orang tua"];
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as const } },
-};
+function DashboardPreview() {
+  return (
+    <div className="relative mx-auto w-full max-w-[560px]">
+      <div className="absolute -inset-5 rounded-[2rem] bg-primary/10 blur-2xl" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_70px_-28px_rgba(39,28,89,.35)]">
+        <div className="flex items-center gap-2 border-b border-gray-100 bg-gray-50 px-4 py-3">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
+          <span className="h-2.5 w-2.5 rounded-full bg-yellow-300" />
+          <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
+          <span className="ml-3 truncate text-xs text-gray-400">Portal sekolah · contoh data demo</span>
+        </div>
+        <div className="grid sm:grid-cols-[150px_1fr]">
+          <aside className="hidden border-r border-gray-100 bg-[#FBFAFF] p-4 sm:block">
+            <div className="mb-7 flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-white">CD</span><span className="text-xs font-bold text-gray-800">TK Pelita</span></div>
+            <div className="space-y-2 text-[11px]">
+              <div className="rounded-lg bg-primary/10 px-3 py-2 font-semibold text-primary">Ringkasan</div>
+              <div className="px-3 py-2 text-gray-500">Laporan harian</div>
+              <div className="px-3 py-2 text-gray-500">Portofolio</div>
+              <div className="px-3 py-2 text-gray-500">Data siswa</div>
+            </div>
+          </aside>
+          <div className="p-4 sm:p-6">
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-primary">Ringkasan sekolah</p><h2 className="mt-1 text-lg font-bold text-gray-900 sm:text-xl">Selamat pagi, Bu Rina</h2><p className="mt-1 text-xs text-gray-500">Aktivitas belajar hari ini</p></div>
+              <div className="grid h-9 w-9 place-items-center rounded-full bg-[#FFF5CF] text-xs font-bold text-[#785D00]">RR</div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {[{ label: "Siswa aktif", value: "24", tone: "bg-[#F1EEFF] text-primary" }, { label: "Laporan", value: "18", tone: "bg-[#E9F8F7] text-[#087D78]" }, { label: "Portofolio", value: "12", tone: "bg-[#FFF7DC] text-[#8B6800]" }].map((item) => <div key={item.label} className="rounded-xl border border-gray-100 p-2.5 sm:p-3"><span className={`grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold ${item.tone}`}>✓</span><p className="mt-2 text-base font-bold text-gray-900 sm:text-lg">{item.value}</p><p className="text-[9px] leading-tight text-gray-500 sm:text-[10px]">{item.label}</p></div>)}
+            </div>
+            <div className="mt-4 rounded-xl border border-gray-100 p-3 sm:p-4">
+              <div className="mb-3 flex items-center justify-between"><p className="text-xs font-bold text-gray-800">Laporan terbaru</p><span className="text-[10px] text-primary">Lihat semua</span></div>
+              {[{ initials: "NA", name: "Nadia A.", detail: "Makan siang · Tidur siang", color: "bg-[#EAE5FF] text-primary" }, { initials: "AF", name: "Arka F.", detail: "Kegiatan seni · Portofolio", color: "bg-[#DFF4F1] text-[#087D78]" }].map((row) => <div key={row.name} className="flex items-center gap-2.5 border-t border-gray-50 py-2.5 first:border-0"><span className={`grid h-8 w-8 place-items-center rounded-full text-[9px] font-bold ${row.color}`}>{row.initials}</span><div className="min-w-0 flex-1"><p className="text-[11px] font-semibold text-gray-800">{row.name}</p><p className="truncate text-[9px] text-gray-500">{row.detail}</p></div><span className="rounded-full bg-green-50 px-2 py-1 text-[9px] font-medium text-green-700">Terkirim</span></div>)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute -bottom-4 -left-3 hidden rounded-xl border border-gray-100 bg-white px-4 py-3 shadow-lg sm:block"><p className="text-[10px] text-gray-500">Orang tua menerima</p><p className="mt-0.5 text-xs font-semibold text-gray-800">Laporan anak dalam satu portal</p></div>
+    </div>
+  );
+}
 
 export default function Hero() {
   return (
-    <section aria-label="Hero" className="relative overflow-hidden bg-gradient-to-br from-primary via-primary-light to-secondary min-h-[85vh] flex items-center">
-      {/* Animated gradient overlay */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(251,211,33,0.15),transparent_50%)] animate-pulse-soft" aria-hidden="true" />
-
-      <div className="absolute inset-0" aria-hidden="true">
-        <div className="absolute -top-32 -right-32 w-80 h-80 opacity-20 animate-float-slow">
-          <BlobPrimary className="w-full h-full text-white" />
-        </div>
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 opacity-15 animate-float" style={{ animationDelay: "-3s" }}>
-          <BlobPrimary className="w-full h-full text-accent" />
-        </div>
-        <div className="absolute top-1/4 left-1/3 w-96 h-96 opacity-[0.08] animate-spin-slow pointer-events-none">
-          <svg viewBox="0 0 200 200" fill="none">
-            <circle cx="100" cy="100" r="80" stroke="white" strokeWidth="1" strokeDasharray="8 12" />
-            <circle cx="100" cy="100" r="60" stroke="white" strokeWidth="0.5" strokeDasharray="4 8" />
-          </svg>
-        </div>
-        <div className="absolute bottom-1/4 right-1/4 w-16 h-16 opacity-20 animate-float" style={{ animationDelay: "-1s" }}>
-          <svg viewBox="0 0 60 60" fill="none">
-            <rect x="2" y="2" width="56" height="56" rx="12" stroke="white" strokeWidth="1.5" strokeDasharray="4 4" />
-          </svg>
-        </div>
-      </div>
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 w-full">
-        <motion.div variants={containerVariants} initial="hidden" animate="visible" className="grid lg:grid-cols-5 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-3 text-center lg:text-left">
-            <motion.div variants={itemVariants} className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white text-xs sm:text-sm px-4 py-2 rounded-full mb-6 border border-white/10">
-              <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-              Platform Manajemen Tumbuh Kembang Anak
-            </motion.div>
-
-            <motion.h1 variants={itemVariants} className="text-3xl sm:text-4xl lg:text-6xl xl:text-6xl font-bold text-white leading-none mb-6">
-              Pantau Tumbuh
-              <br />
-              Kembang{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-yellow-200 to-accent">
-                Lebih Mudah
-              </span>
-            </motion.h1>
-
-            <motion.p variants={itemVariants} className="text-base sm:text-lg text-white/70 max-w-xl mb-8 leading-relaxed">
-              CDPS membantu sekolah, guru, dan orang tua memantau perkembangan anak secara real-time.
-              Daily report, portofolio digital, laporan triwulan, dan CCTV — semua dalam satu portal.
-            </motion.p>
-
-            <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center lg:justify-start justify-center gap-4">
-              <Link
-                href="/demo"
-                className="group inline-flex items-center gap-2 bg-accent hover:bg-white text-primary font-bold px-8 py-4 rounded-full text-base transition-all hover:scale-105 hover:shadow-xl hover:shadow-accent/40"
-              >
-                Coba Demo Gratis
-                <span className="group-hover:translate-x-1 transition-transform">
-                  <Icon name="arrow-right" size={20} />
-                </span>
-              </Link>
-              <a
-                href="#fitur"
-                className="inline-flex items-center gap-2 border-2 border-white/20 text-white/80 hover:text-white hover:bg-white/10 px-8 py-4 rounded-full text-base font-medium transition-all backdrop-blur-sm"
-              >
-                Pelajari Lebih Lanjut
-              </a>
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="flex items-center gap-6 mt-10 justify-center lg:justify-start">
-              <div className="flex -space-x-3">
-                {["#FF6B6B", "#FFD93D", "#6BCB77", "#4D96FF"].map((c, i) => (
-                  <div key={i} className="w-10 h-10 rounded-full border-2 border-white/50" style={{ background: c }}>
-                    <svg viewBox="0 0 40 40" className="w-full h-full opacity-60">
-                      <circle cx="20" cy="20" r="8" fill="white" />
-                    </svg>
-                  </div>
-                ))}
-              </div>
-              <div className="text-white/60 text-sm">
-                <span className="text-white font-bold text-lg">50+</span> Sekolah telah bergabung
-              </div>
-            </motion.div>
+    <section aria-label="CDPS untuk daycare dan PAUD" className="relative overflow-hidden bg-[#FBFAFF]">
+      <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/5 blur-3xl" aria-hidden="true" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[.95fr_1.05fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-20">
+        <div>
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/10 bg-white px-3.5 py-2 text-xs font-semibold text-primary shadow-sm"><span className="h-2 w-2 rounded-full bg-secondary" />Untuk daycare, PAUD, dan TK</div>
+          <h1 className="max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight text-gray-950 sm:text-5xl lg:text-[3.5rem]">Administrasi daycare lebih rapi. <span className="text-primary">Orang tua lebih dekat</span> dengan perkembangan anak.</h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-gray-600 sm:text-lg">Kelola laporan harian, portofolio kegiatan, dan akses orang tua dalam satu portal yang mudah dipakai oleh tim sekolah.</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/demo" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Lihat Demo CDPS <span aria-hidden="true" className="ml-2">→</span></Link>
+            <a href="https://wa.me/6289656059612?text=Halo%2C%20saya%20ingin%20konsultasi%20tentang%20CDPS%20untuk%20daycare" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition hover:border-primary/30 hover:text-primary">Konsultasi via WhatsApp</a>
           </div>
-
-          <motion.div variants={itemVariants} className="lg:col-span-2 hidden lg:flex justify-center">
-            <div className="relative">
-              {/* Decorative rings */}
-              <div className="absolute -inset-8 bg-gradient-to-br from-accent/20 to-transparent rounded-full blur-2xl animate-pulse-soft" />
-              <div className="absolute -inset-4 border border-white/10 rounded-full animate-spin-slow" />
-              <div className="absolute -inset-8 border border-white/5 rounded-full animate-spin-slow" style={{ animationDirection: "reverse", animationDuration: "25s" }} />
-
-              {/* Main image card */}
-              <div className="relative bg-white/10 backdrop-blur-sm rounded-3xl border border-white/15 p-3 shadow-2xl">
-                <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-primary/40 to-secondary/40 p-2">
-                  <img
-                    src="/logo.png"
-                    alt="CDPS Dashboard Preview"
-                    className="w-full h-auto rounded-xl"
-                  />
-                </div>
-              </div>
-
-              {/* Floating badge - top */}
-              <div className="absolute -top-3 -right-3 w-14 h-14 bg-accent rounded-2xl -rotate-12 flex items-center justify-center shadow-lg shadow-accent/30">
-                <Icon name="star" size={24} className="text-primary" />
-              </div>
-
-              {/* Floating badge - bottom */}
-              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full flex items-center justify-center animate-float">
-                <Icon name="chart" size={24} className="text-white/80" />
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
+          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-gray-500 sm:text-sm">{QUICK_POINTS.map((point) => <li key={point} className="flex items-center gap-2"><span className="text-secondary">✓</span>{point}</li>)}</ul>
+        </div>
+        <DashboardPreview />
       </div>
     </section>
   );

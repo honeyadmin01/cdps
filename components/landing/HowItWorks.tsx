@@ -7,20 +7,20 @@ import { Icon } from "@/components/decorative/FeatureIcon";
 const STEPS = [
   {
     num: "01",
-    title: "Daftarkan Sekolah",
-    desc: "Hubungi tim kami untuk mendaftarkan sekolah Anda. Kami akan bantu setup portal dengan branding sekolah Anda.",
+    title: "Kenali alur CDPS",
+    desc: "Jelajahi demo dan diskusikan kebutuhan sekolah bersama tim kami.",
     icon: "checklist",
   },
   {
     num: "02",
-    title: "Input Data & Aktivitas",
-    desc: "Guru input daily report, upload portofolio, dan buat laporan perkembangan. Semua terpusat dan terstruktur.",
+    title: "Siapkan data sekolah",
+    desc: "Setelah sepakat menggunakan CDPS, sekolah menyiapkan data siswa, kelas, dan akun guru.",
     icon: "upload",
   },
   {
     num: "03",
-    title: "Pantau via Portal",
-    desc: "Orang tua pantau perkembangan anak real-time melalui portal atau HP. Notifikasi otomatis setiap ada laporan baru.",
+    title: "Bagikan ke orang tua",
+    desc: "Guru mencatat laporan dan portofolio. Orang tua membuka informasi anak melalui akun portalnya.",
     icon: "mobile",
   },
 ];
@@ -76,16 +76,16 @@ function StepCard({ step, index }: { step: typeof STEPS[number]; index: number }
 
 export default function HowItWorks() {
   return (
-    <section aria-label="Cara Kerja CDPS" className="py-20 sm:py-28 relative overflow-hidden">
+    <section id="cara-kerja" aria-label="Cara Kerja CDPS" className="relative overflow-hidden bg-[#F8F9FC] py-16 sm:py-20">
       <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary-pale via-primary to-primary-pale hidden lg:block -translate-x-1/2" aria-hidden="true" />
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Mulai dalam 3 Langkah Mudah
+            Alur penggunaan CDPS
           </h2>
           <p className="text-gray-500 text-base lg:text-lg max-w-2xl mx-auto">
-            Tidak perlu ribet. Dari pendaftaran hingga operasional, semua sudah otomatis.
+            Lihat demo, siapkan data sekolah, lalu mulai berbagi laporan dan portofolio dengan keluarga.
           </p>
         </div>
 

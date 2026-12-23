@@ -27,7 +27,7 @@ export default function KontakPage() {
     <Header><Link href="/" aria-label="CDPS"><Logo size="sm" /></Link>
       <div className="flex items-center gap-4 sm:gap-6">
         <Link href="/blog" className="text-sm text-gray-500 hover:text-primary font-medium transition-colors">Blog</Link>
-        <Link href="/#pricing" className="text-sm text-gray-500 hover:text-primary font-medium transition-colors">Harga</Link>
+        <Link href="/#harga" className="text-sm text-gray-500 hover:text-primary font-medium transition-colors">Harga</Link>
         <Link href="/demo" className="bg-accent hover:bg-accent-dark text-primary text-sm font-bold px-5 py-2 rounded-full transition-all hover:shadow-lg hover:shadow-accent/30">Coba Demo</Link>
       </div>
     </Header>

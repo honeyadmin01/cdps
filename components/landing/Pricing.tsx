@@ -8,7 +8,7 @@ const PLANS = [
     name: "Gratis",
     price: "Rp 0",
     period: "selamanya",
-    desc: "Coba fitur dasar CDPS tanpa biaya. Cocok untuk pengenalan.",
+    desc: "Untuk daycare kecil yang ingin mulai menata catatan digital.",
     color: "#6741D9",
     bg: "bg-primary-pale",
     btn: "bg-primary hover:bg-primary-light text-white",
@@ -16,19 +16,18 @@ const PLANS = [
       "Maksimal 5 siswa",
       "Daily report harian",
       "Portofolio digital",
-      "Laporan perkembangan",
-      "Akses orang tua via HP",
-      "Dukungan email",
+      "Ringkasan perkembangan",
+      "Akses portal orang tua",
     ],
     exclude: [],
     cta: "Mulai Gratis",
-    href: "mailto:cdps@lumizo.my.id",
+    href: "/register",
   },
   {
     name: "Pro",
     price: "Rp 199rb",
     period: "/bulan",
-    desc: "Fitur lengkap untuk sekolah dengan kebutuhan lebih besar.",
+    desc: "Untuk sekolah yang mengelola lebih banyak siswa dan kelas.",
     color: "#FBD321",
     bg: "bg-[#FEF9E7]",
     btn: "bg-accent hover:bg-accent-dark text-primary",
@@ -36,48 +35,43 @@ const PLANS = [
     features: [
       "Maksimal 50 siswa",
       "Semua fitur Gratis",
-      "Laporan triwulan otomatis",
+      "Laporan triwulan",
       "Multi guru & kelas",
-      "Live CCTV",
-      "Dukungan prioritas",
     ],
-    notes: ["Live CCTV: biaya pemasangan & alat dibayar terpisah"],
+    notes: ["Biaya dan batas paket dikonfirmasi sebelum berlangganan."],
     exclude: [],
-    cta: "Ajukan Pro",
-    href: "/dashboard/settings/subscription",
+    cta: "Tanya Paket Pro",
+    href: "https://wa.me/6289656059612?text=Halo%2C%20saya%20ingin%20menanyakan%20paket%20Pro%20CDPS",
   },
   {
     name: "Enterprise",
     price: "Custom",
     period: "",
-    desc: "Solusi khusus untuk yayasan atau dinas pendidikan.",
+    desc: "Pembahasan kebutuhan khusus untuk yayasan atau jaringan daycare.",
     color: "#04B5BB",
     bg: "bg-[#E6F9FA]",
     btn: "bg-secondary hover:bg-secondary text-white",
     features: [
-      "Siswa tidak terbatas",
-      "Semua fitur Pro",
-      "Absensi guru (geofence)",
-      "Live CCTV",
-      "SSO & branding khusus",
-      "Dedicated support",
+      "Diskusi branding portal",
+      "Pemetaan alur kerja khusus",
+      "Pembahasan integrasi tambahan",
     ],
     exclude: [],
-    cta: "Hubungi Kami",
-    href: "/kontak",
+    cta: "Diskusikan Kebutuhan",
+    href: "https://wa.me/6289656059612?text=Halo%2C%20saya%20ingin%20mendiskusikan%20kebutuhan%20Enterprise%20CDPS",
   },
 ];
 
 export default function Pricing() {
   return (
-    <section id="pricing" aria-label="Paket Harga CDPS" className="py-20 sm:py-28">
+    <section id="harga" aria-label="Paket Harga CDPS" className="py-16 sm:py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-14">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
             Pilih Paket Sesuai Kebutuhan
           </h2>
           <p className="text-gray-500 text-base lg:text-lg max-w-2xl mx-auto">
-            Mulai dari gratis hingga enterprise. Semua paket bisa dicoba tanpa risiko.
+            Lihat gambaran paket, lalu konsultasikan kapasitas dan kebutuhan sekolah Anda bersama tim CDPS.
           </p>
         </div>
 
@@ -90,7 +84,7 @@ export default function Pricing() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
               className={`relative rounded-3xl border-2 overflow-hidden ${
-                plan.featured ? "border-accent shadow-xl shadow-accent/10 scale-105" : "border-gray-100"
+                plan.featured ? "border-primary shadow-lg shadow-primary/10" : "border-gray-200"
               }`}
             >
               {plan.featured && (
