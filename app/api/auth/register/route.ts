@@ -33,9 +33,13 @@ export async function POST(req: Request) {
     const supabase = createClient(supabaseUrl, supabaseKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+    const requestUrl = new URL(req.url);
     const { data, error } = await supabase.auth.signUp({
       email, password,
-      options: { data: { nama } },
+      options: {
+        data: { nama },
+        emailRedirectTo: `${requestUrl.origin}/auth/confirm?next=/onboarding`,
+      },
     });
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
