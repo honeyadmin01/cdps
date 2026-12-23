@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Search, CalendarDays, Plus, X, Loader2, Upload } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import Link from "next/link";
 
 const ASPEK_LIST = [
   { key: "motorik", label: "Motorik" },
@@ -314,7 +313,7 @@ const TABS = [
   { key: "riwayat", label: "Riwayat" },
 ];
 
-export default function PortofolioPage({ enableUpload = false }: { enableUpload?: boolean }) {
+export default function PortofolioPage({ enableUpload = true }: { enableUpload?: boolean }) {
   const [tab, setTab] = useState("portofolio");
 
   return (
@@ -325,7 +324,6 @@ export default function PortofolioPage({ enableUpload = false }: { enableUpload?
           <p className="text-gray-500 text-sm mt-1">Dokumentasi foto kegiatan siswa</p>
         </div>
         <div className="flex items-center gap-3">
-        {!enableUpload && <Link href="https://lumizo.my.id/cdps-project/portfolio" className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-light">Upload portofolio</Link>}
         <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
