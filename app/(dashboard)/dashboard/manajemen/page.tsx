@@ -18,6 +18,7 @@ function SiswaTab() {
   const [filterStatus, setFilterStatus] = useState("");
   const [modal, setModal] = useState<{ open: boolean; edit?: Siswa }>({ open: false });
   const [form, setForm] = useState(emptySiswa);
+  const [studentError, setStudentError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -45,12 +46,19 @@ function SiswaTab() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setStudentError("");
     setSaving(true);
     const url = modal.edit ? `/api/siswa/${modal.edit.id}` : "/api/siswa";
     const method = modal.edit ? "PUT" : "POST";
-    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-    if (res.ok) { setModal({ open: false }); load(); }
-    setSaving(false);
+    try {
+      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      if (res.ok) { setModal({ open: false }); load(); }
+      else setStudentError((await res.json()).error || "Gagal menyimpan siswa.");
+    } catch {
+      setStudentError("Gagal menghubungi server.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -137,6 +145,7 @@ function SiswaTab() {
         </div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">Nama Orang Tua</label><input value={form.ortu_nama} onChange={e => setForm(p => ({ ...p, ortu_nama: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">No. WhatsApp Orang Tua</label><input value={form.ortu_wa} onChange={e => setForm(p => ({ ...p, ortu_wa: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
+        {studentError && <p role="alert" className="text-sm text-red-700">{studentError}</p>}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={() => setModal({ open: false })} className="text-sm font-semibold text-gray-500 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition-all">Batal</button>
           <button type="submit" disabled={saving} className="inline-flex items-center gap-2 bg-primary hover:bg-primary-light disabled:opacity-50 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition-all">{saving && <Loader2 size={16} className="animate-spin" />}Simpan</button>

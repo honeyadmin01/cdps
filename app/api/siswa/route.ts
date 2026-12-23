@@ -18,6 +18,7 @@ export async function POST(req: Request) {
     if (!body.nama) return NextResponse.json({ error: "Nama siswa wajib diisi" }, { status: 400 });
 
     const { data, error } = await supabase.from("students").insert({ school_id: schoolId, ...writableFields(body, siswaFields), created_at: new Date().toISOString() }).select().single();
+    if (error?.code === "P5001") return NextResponse.json({ error: error.message }, { status: 409 });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json(data);
   } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }

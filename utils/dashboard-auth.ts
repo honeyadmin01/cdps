@@ -1,6 +1,6 @@
 import { createClient } from "./supabase/server";
 import { redirect } from "next/navigation";
-import { Subscription } from "./subscription";
+import { effectiveSubscription, type Subscription } from "./subscription";
 
 export async function getDashboardAuth() {
   const supabase = await createClient();
@@ -22,5 +22,5 @@ export async function getDashboardAuth() {
     .eq("school_id", profile.school_id)
     .single();
 
-  return { supabase, user, profile, schoolId: profile.school_id, subscription: subscription as Subscription | null };
+  return { supabase, user, profile, schoolId: profile.school_id, subscription: effectiveSubscription(subscription as Subscription | null) };
 }

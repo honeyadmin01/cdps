@@ -1,11 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { BarChart3, FileText, Download, RefreshCw, Lock } from "lucide-react";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Student { id: string; nama: string; nis: string | null; }
 interface QuarterlyReport {
@@ -33,7 +30,6 @@ export default function LaporanTriwulanPage() {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
 
   useEffect(() => {
     fetchData();
@@ -41,8 +37,6 @@ export default function LaporanTriwulanPage() {
 
   async function fetchData() {
     setLoading(true);
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
 
     const [studentsRes, reportsRes] = await Promise.all([
       fetch("/api/siswa"),

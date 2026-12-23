@@ -16,13 +16,7 @@ export default async function DashboardPage() {
     .select("*", { count: "exact", head: true })
     .eq("school_id", profile.school_id!);
 
-  const { data: subscription } = await supabase
-    .from("subscriptions")
-    .select("tier")
-    .eq("school_id", profile.school_id!)
-    .single();
-
-  const tierLabel = getTierLabel(subscription?.tier ?? "gratis");
+  const tierLabel = getTierLabel(auth.subscription?.tier ?? "gratis");
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">

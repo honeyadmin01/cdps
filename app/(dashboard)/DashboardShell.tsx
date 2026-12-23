@@ -3,7 +3,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "@/components/Logo";
-import { TIER_FEATURES, type SubscriptionTier } from "@/utils/subscription";
+import { TIER_FEATURES } from "@/utils/subscription";
 import {
   LayoutDashboard, ClipboardList, FolderOpen, BarChart3, Users,
   MapPin, Bell, Eye, Settings, LogOut, Menu, X, Activity, Video,
@@ -21,11 +21,6 @@ const ALL_NAV = [
   { href: "/dashboard/settings", label: "Pengaturan", icon: Settings, feature: null },
 ];
 
-function tierFeatures(tier: string | null, status: string | null): string[] {
-  if (!tier || tier === "gratis" || status === "expired" || status === "cancelled") return TIER_FEATURES.gratis;
-  return TIER_FEATURES[tier as SubscriptionTier] ?? TIER_FEATURES.gratis;
-}
-
 function tierBadge(tier: string | null) {
   if (!tier || tier === "gratis") return null;
   const colors = tier === "pro" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700";
@@ -38,14 +33,14 @@ export default function DashboardShell({
   children,
 }: {
   profile: { id: string; nama: string; role: string; email?: string; schools: { name: string } | null };
-  subscription: { tier: string; status: string } | null;
+  subscription: { tier: string; features: string[]; status: string } | null;
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
-  const allowedFeatures = tierFeatures(subscription?.tier ?? null, subscription?.status ?? null);
+  const allowedFeatures = subscription?.features ?? TIER_FEATURES.gratis;
   const NAV = ALL_NAV.filter(n => !n.feature || allowedFeatures.includes(n.feature));
 
   const handleLogout = async () => {

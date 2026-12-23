@@ -51,24 +51,26 @@ export async function getSubscriptionForToken(access_token: string, refresh_toke
   return data;
 }
 
-export function hasFeature(sub: Subscription | null, feature: string): boolean {
-  if (!sub) return feature === "daily_report" || feature === "portofolio" || feature === "laporan";
-  if (sub.status === "expired" || sub.status === "cancelled") {
-    return ["daily_report", "portofolio", "laporan"].includes(feature);
+export function effectiveSubscription(sub: Subscription | null): Subscription | null {
+  if (!sub) return null;
+  const expired = sub.expires_at !== null && Date.parse(sub.expires_at) <= Date.now();
+  if (sub.status === "cancelled" || sub.status === "expired" || expired) {
+    return { ...sub, tier: "gratis", status: sub.status === "cancelled" ? "cancelled" : "expired",
+      ...TIER_LIMITS.gratis, features: TIER_FEATURES.gratis };
   }
-  return sub.features.includes(feature);
+  return sub;
+}
+
+export function hasFeature(sub: Subscription | null, feature: string): boolean {
+  return (effectiveSubscription(sub)?.features ?? TIER_FEATURES.gratis).includes(feature);
 }
 
 export function canAddStudent(sub: Subscription | null, currentCount: number): boolean {
-  if (!sub) return currentCount < TIER_LIMITS.gratis.max_students;
-  if (sub.status === "expired" || sub.status === "cancelled") return currentCount < TIER_LIMITS.gratis.max_students;
-  return currentCount < sub.max_students;
+  return currentCount < (effectiveSubscription(sub)?.max_students ?? TIER_LIMITS.gratis.max_students);
 }
 
 export function canAddTeacher(sub: Subscription | null, currentCount: number): boolean {
-  if (!sub) return currentCount < TIER_LIMITS.gratis.max_teachers;
-  if (sub.status === "expired" || sub.status === "cancelled") return currentCount < TIER_LIMITS.gratis.max_teachers;
-  return currentCount < sub.max_teachers;
+  return currentCount < (effectiveSubscription(sub)?.max_teachers ?? TIER_LIMITS.gratis.max_teachers);
 }
 
 export function getTierLabel(tier: SubscriptionTier): string {
