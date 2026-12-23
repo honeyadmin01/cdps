@@ -27,7 +27,7 @@ Memberi orang tua akses pribadi ke laporan dan portofolio anak yang terkait deng
 - RLS membatasi data siswa, laporan, dan portofolio ke relasi akun-anak yang aktif.
 - Token undangan tidak menjadi kredensial setelah dipakai.
 - Persetujuan dicatat per undangan yang diterima.
-- Foto memerlukan bucket privat dan URL bertanda tangan dengan masa berlaku pendek sebelum ditayangkan ke portal.
+- Foto disimpan di bucket privat dan ditampilkan lewat URL bertanda tangan berdurasi singkat.
 - Tampilkan hanya kolom yang diperlukan. Data kesehatan atau catatan internal guru memerlukan keputusan produk terpisah.
 - Sediakan penonaktifan akun, pencabutan relasi, koreksi data, dan prosedur penghapusan/retensi.
 
@@ -43,7 +43,7 @@ Memberi orang tua akses pribadi ke laporan dan portofolio anak yang terkait deng
 - Jalankan checklist staging di bawah sebelum pilot; gunakan data dan alamat email uji, bukan data anak nyata.
 - Uji undangan kadaluarsa, token yang dipakai ulang, email yang tidak cocok, dua anak dalam satu akun, pencabutan akses, dan akses lintas sekolah.
 - Jalankan pilot dengan daycare setelah seluruh pemeriksaan staging lulus dan sekolah menyetujui cakupan pilot.
-- Uji foto dari penyimpanan privat dan pastikan URL lama tidak lagi membuka media setelah kedaluwarsa. Bagian ini tertunda sampai media privat diterapkan.
+- Uji upload, pembatasan tipe/ukuran, akses foto lintas sekolah, dan kedaluwarsa URL bertanda tangan.
 
 ## Kriteria selesai untuk A dan B
 
@@ -57,11 +57,11 @@ Memberi orang tua akses pribadi ke laporan dan portofolio anak yang terkait deng
 
 Tahap A tersedia melalui halaman admin `/dashboard/orang-tua`. Admin memilih siswa dan email, lalu membagikan tautan pribadi yang berlaku tujuh hari. Orang tua mendaftar dengan email undangan, mengonfirmasi email, menyetujui penggunaan data, lalu menerima tautan ke anak. Admin dapat melihat undangan yang belum dipakai dan mencabut tautan aktif.
 
-Tahap B tersedia di `/ortu`. Portal menampilkan laporan terbit dan portofolio teks untuk semua anak yang tertaut. Media portofolio belum ditampilkan sampai penyimpanan privat dan URL bertanda tangan diterapkan.
+Tahap B tersedia di `/ortu`. Portal menampilkan laporan terbit dan portofolio untuk semua anak yang tertaut. Foto hasil upload menggunakan bucket privat dan URL bertanda tangan selama satu menit. Guru/admin mengunggah JPG, PNG, atau WebP maksimal 5 MB dari form portofolio. URL eksternal lama tetap didukung dan privasinya mengikuti host sumber.
 
 Tahap C tersedia melalui migration `00008_parent_interactions.sql`: tabel konfirmasi baca dan pesan memakai RLS yang membatasi orang tua ke anak tertaut serta staf ke sekolahnya. Portal `/ortu` menyediakan konfirmasi baca dan percakapan; dashboard menyediakan inbox di `/dashboard/pesan-orang-tua`.
 
-Jalankan migration `00007_parent_portal.sql` dan `00008_parent_interactions.sql` setelah migration sebelumnya. Implementasi Tahap D belum dianggap lulus: checklist di bawah perlu dijalankan di staging, dan pilot daycare belum dilakukan.
+Jalankan migration `00007_parent_portal.sql`, `00008_parent_interactions.sql`, dan `00009_private_portfolio_media.sql` setelah migration sebelumnya. Implementasi Tahap D belum dianggap lulus: checklist di bawah perlu dijalankan di staging, dan pilot daycare belum dilakukan.
 
 ## Checklist staging Tahap D
 
@@ -79,7 +79,8 @@ Catat tanggal, commit/deployment, akun uji, hasil, dan bukti untuk setiap skenar
 | Akun lain mencoba membaca/mengirim pesan untuk anak tersebut | Ditolak oleh RLS | Belum dijalankan |
 | Admin mencabut relasi orang tua-anak | Pembacaan, konfirmasi baru, dan pesan lanjutan tidak bisa dilakukan | Belum dijalankan |
 | Akun sekolah lain mencoba membaca percakapan | Tidak ada baris yang dapat dibaca | Belum dijalankan |
-| Foto portofolio dari storage privat | Belum bisa dinilai; belum ada URL bertanda tangan di portal | Tertunda |
+| Upload foto valid dan tipe/ukuran tidak valid | JPG/PNG/WebP sampai 5 MB diterima; tipe lain atau file lebih besar ditolak | Belum dijalankan |
+| Foto siswa tertaut dan siswa lain/sekolah lain | Hanya orang tua yang tertaut dapat membuat URL bertanda tangan; URL berakhir dalam satu menit | Belum dijalankan |
 
 Setelah staging lulus, jadwalkan pilot terbatas dengan satu daycare, akun uji yang disetujui, dan periode pengamatan yang dicatat. Jangan memasukkan data anak nyata sebelum persetujuan, retensi, dan prosedur penghapusan ditetapkan.
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Search, CalendarDays, Plus, X, Loader2 } from "lucide-react";
+import { Search, CalendarDays, Plus, X, Loader2, Upload } from "lucide-react";
+import { createClient } from "@/utils/supabase/client";
 
 const ASPEK_LIST = [
   { key: "motorik", label: "Motorik" },
@@ -20,6 +21,10 @@ function PortofolioSection() {
   const [modal, setModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [siswaList, setSiswaList] = useState<any[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [mediaPreviews, setMediaPreviews] = useState<Record<string, string>>({});
+  const storage = createClient();
 
   const load = useCallback(async () => {
     const [d, s] = await Promise.all([fetch("/api/portofolio").then(r => r.json()), fetch("/api/siswa").then(r => r.json())]);
@@ -45,8 +50,47 @@ function PortofolioSection() {
     e.preventDefault();
     setSaving(true);
     const res = await fetch("/api/portofolio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-    if (res.ok) { setModal(false); resetForm(); load(); }
+    if (res.ok) { setModal(false); resetForm(); setMediaPreviews({}); setUploadError(""); load(); }
     setSaving(false);
+  };
+
+  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const student = siswaList.find((item: any) => item.id === form.student_id);
+    if (!student?.school_id || !form.student_id) { setUploadError("Pilih siswa sebelum mengunggah foto."); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setUploadError("Gunakan foto JPG, PNG, atau WebP."); return; }
+    if (file.size > 5 * 1024 * 1024) { setUploadError("Ukuran foto maksimal 5 MB."); return; }
+
+    setUploading(true); setUploadError("");
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+    const path = `${student.school_id}/${student.id}/${crypto.randomUUID()}.${extension}`;
+    const { error } = await storage.storage.from("cdps-portfolios").upload(path, file, {
+      cacheControl: "3600", contentType: file.type, upsert: false,
+    });
+    if (error) setUploadError("Upload gagal. Pastikan migration storage sudah diterapkan, lalu coba lagi.");
+    else {
+      setForm((current: any) => ({ ...current, media_urls: [...(current.media_urls || []), path] }));
+      setMediaPreviews((current) => ({ ...current, [path]: URL.createObjectURL(file) }));
+    }
+    setUploading(false);
+  };
+
+  const removeMedia = async (value: string) => {
+    if (!/^https?:\/\//i.test(value)) {
+      await storage.storage.from("cdps-portfolios").remove([value]);
+      if (mediaPreviews[value]) URL.revokeObjectURL(mediaPreviews[value]);
+    }
+    setMediaPreviews((current) => { const next = { ...current }; delete next[value]; return next; });
+    setForm((current: any) => ({ ...current, media_urls: current.media_urls.filter((item: string) => item !== value) }));
+  };
+
+  const closeModal = async () => {
+    const stagedPaths = (form.media_urls || []).filter((value: string) => !/^https?:\/\//i.test(value));
+    if (stagedPaths.length) await storage.storage.from("cdps-portfolios").remove(stagedPaths);
+    Object.values(mediaPreviews).forEach((url) => URL.revokeObjectURL(url));
+    setMediaPreviews({}); setUploadError(""); setModal(false); resetForm();
   };
 
   const [mediaInput, setMediaInput] = useState("");
@@ -87,11 +131,11 @@ function PortofolioSection() {
       <div className="absolute bottom-4 text-white/60 text-sm">{lightbox.nama}</div>
     </div>}
 
-    {modal && <Modal title="Portofolio Baru" onClose={() => { setModal(false); resetForm(); }}>
+    {modal && <Modal title="Portofolio Baru" onClose={() => { void closeModal(); }}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Siswa</label>
-            <select required value={form.student_id} onChange={e => setForm((p: any) => ({ ...p, student_id: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <select required disabled={(form.media_urls || []).some((value: string) => !/^https?:\/\//i.test(value))} value={form.student_id} onChange={e => setForm((p: any) => ({ ...p, student_id: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-gray-100">
               <option value="">– Pilih Siswa –</option>{siswaList.map((s: any) => <option key={s.id} value={s.id}>{s.nama}</option>)}
             </select>
           </div>
@@ -117,14 +161,23 @@ function PortofolioSection() {
             {ASPEK_LIST.map(a => <button key={a.key} type="button" onClick={() => toggleAspek(a.key)} className={`text-xs px-3 py-1.5 rounded-lg border transition-all ${form.aspek.includes(a.key) ? "bg-primary-pale border-primary/30 text-primary" : "border-gray-200 text-gray-500 hover:border-gray-300"}`}>{a.label}</button>)}
           </div>
         </div>
-        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Foto (URL)</label>
+        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Foto portofolio</label>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <label className={`inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white ${uploading || !form.student_id ? "pointer-events-none opacity-50" : "hover:bg-primary-light"}`}>
+              {uploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+              {uploading ? "Mengunggah..." : "Upload foto"}
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading || !form.student_id} onChange={handleUpload} />
+            </label>
+            <span className="text-xs text-gray-500">JPG, PNG, WebP · Maksimal 5 MB</span>
+          </div>
+          {uploadError && <p role="alert" className="mb-2 text-xs text-red-600">{uploadError}</p>}
           <div className="flex gap-2 mb-2">
-            <input value={mediaInput} onChange={e => setMediaInput(e.target.value)} placeholder="https://..." className="flex-1 px-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input value={mediaInput} onChange={e => setMediaInput(e.target.value)} placeholder="URL foto lama (opsional)" className="flex-1 px-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
             <button type="button" onClick={() => { if (mediaInput) { setForm((p: any) => ({ ...p, media_urls: [...(p.media_urls || []), mediaInput] })); setMediaInput(""); } }} className="bg-gray-100 text-gray-600 text-sm font-bold px-4 py-2 rounded-xl hover:bg-gray-200 transition-all">Tambah</button>
           </div>
           <div className="flex flex-wrap gap-2">
-            {(form.media_urls || []).map((url: string, i: number) => <div key={i} className="flex items-center gap-1 text-xs bg-gray-50 px-3 py-1.5 rounded-lg"><span className="text-gray-600 truncate max-w-[200px]">{url}</span>
-              <button type="button" onClick={() => setForm((p: any) => ({ ...p, media_urls: p.media_urls.filter((_: any, j: number) => j !== i) }))} className="text-red-400 hover:text-red-600 ml-1">✕</button>
+            {(form.media_urls || []).map((url: string, i: number) => <div key={i} className="flex items-center gap-2 rounded-lg bg-gray-50 p-1.5 text-xs"><img src={mediaPreviews[url] || url} alt="Preview foto" className="h-10 w-10 rounded object-cover" /><span className="max-w-[200px] truncate text-gray-600">{/^https?:\/\//i.test(url) ? url : url.split("/").at(-1)}</span>
+              <button type="button" onClick={() => void removeMedia(url)} className="ml-1 text-red-400 hover:text-red-600">✕</button>
             </div>)}
           </div>
         </div>
@@ -132,7 +185,7 @@ function PortofolioSection() {
           <textarea rows={2} value={form.catatan_ortu} onChange={e => setForm((p: any) => ({ ...p, catatan_ortu: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none" />
         </div>
         <div className="flex justify-end gap-3 pt-2">
-          <button type="button" onClick={() => { setModal(false); resetForm(); }} className="text-sm font-semibold text-gray-500 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition-all">Batal</button>
+          <button type="button" onClick={() => { void closeModal(); }} className="text-sm font-semibold text-gray-500 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition-all">Batal</button>
           <button type="submit" disabled={saving} className="inline-flex items-center gap-2 bg-primary hover:bg-primary-light disabled:opacity-50 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition-all">{saving && <Loader2 size={16} className="animate-spin" />}Simpan</button>
         </div>
       </form>
