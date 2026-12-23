@@ -15,6 +15,7 @@ const ALL_NAV = [
   { href: "/dashboard/portofolio", label: "Portofolio", icon: FolderOpen, feature: "portofolio" },
   { href: "/dashboard/laporan", label: "Perkembangan", icon: BarChart3, feature: "laporan_triwulan" },
   { href: "/dashboard/manajemen", label: "Manajemen", icon: Users, feature: null },
+  { href: "/dashboard/orang-tua", label: "Orang Tua", icon: Users, feature: null },
   { href: "/dashboard/monitoring", label: "Monitoring", icon: MapPin, feature: "live_cctv" },
   { href: "/dashboard/notifikasi", label: "Notifikasi", icon: Bell, feature: "notifikasi_wa" },
   { href: "/dashboard/absensi", label: "Absensi Guru", icon: Activity, feature: "absensi_geofence" },
@@ -41,7 +42,10 @@ export default function DashboardShell({
   const pathname = usePathname();
 
   const allowedFeatures = subscription?.features ?? TIER_FEATURES.gratis;
-  const NAV = ALL_NAV.filter(n => !n.feature || allowedFeatures.includes(n.feature));
+  const NAV = ALL_NAV.filter(n =>
+    (n.href !== "/dashboard/orang-tua" || profile.role === "admin") &&
+    (!n.feature || allowedFeatures.includes(n.feature)),
+  );
 
   const handleLogout = async () => {
     const { createClient } = await import("@/utils/supabase/client");

@@ -11,9 +11,12 @@ export default function ConfirmEmailPage() {
 
   useEffect(() => {
     let active = true;
-    const next = new URLSearchParams(window.location.search).get("next") === "/onboarding"
-      ? "/onboarding"
+    const query = new URLSearchParams(window.location.search);
+    const requestedNext = query.get("next");
+    const next = requestedNext === "/onboarding" || requestedNext === "/ortu/claim"
+      ? requestedNext
       : "/dashboard";
+    const invite = next === "/ortu/claim" ? query.get("invite") : null;
 
     async function confirmEmail() {
       const params = new URLSearchParams(window.location.hash.slice(1));
@@ -46,7 +49,7 @@ export default function ConfirmEmailPage() {
         return;
       }
 
-      router.replace(next);
+      router.replace(invite ? `${next}?token=${encodeURIComponent(invite)}` : next);
       router.refresh();
     }
 
