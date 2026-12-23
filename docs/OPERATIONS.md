@@ -32,6 +32,10 @@ where user_id = (select id from auth.users where email = 'operator@lumizo.my.id'
 3. Untuk billing, cek halaman pengelola dan tabel `billing_audit`. Verifikasi referensi transfer dengan catatan pembayaran sebelum mengubah status.
 4. Jika akses akun perlu dihentikan, set `profiles.is_active = false` untuk akun itu dan pastikan sekolah masih memiliki admin aktif lain.
 
+## Email konfirmasi akun
+
+Email konfirmasi signup orang tua dan guru dikirim oleh Supabase Auth. Provider email bawaan Supabase membatasi pengiriman ke 2 email per jam untuk seluruh project. Untuk signup produksi, atur custom SMTP di Supabase Dashboard pada Authentication → SMTP Settings; tingkatkan rate limit Auth hanya setelah SMTP siap dan terverifikasi. Lihat [batas rate Auth](https://supabase.com/docs/guides/auth/rate-limits) dan [konfigurasi SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+
 ## Batasan tahap ini
 
 Notifikasi WhatsApp, CCTV, dan geofence masih memerlukan integrasi operasional masing-masing. Paket Pro mengikuti harga dan manfaat yang ditampilkan di dashboard, dengan pembayaran serta verifikasi manual.

@@ -23,6 +23,9 @@ export async function POST(req: Request) {
       password: body.password,
       options: { data: { nama: body.nama.trim() }, emailRedirectTo: redirect.toString() },
     });
+    if (error?.code === "over_email_send_rate_limit" || error?.message.toLowerCase().includes("email rate limit exceeded")) {
+      return NextResponse.json({ error: "Batas email konfirmasi Supabase sudah tercapai. Tunggu sampai kuota email pulih sebelum mencoba lagi, atau minta pengelola mengatur SMTP khusus di Supabase Auth." }, { status: 429 });
+    }
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ success: true, session: Boolean(data.session) });
   } catch { return NextResponse.json({ error: "Pendaftaran guru gagal. Coba lagi." }, { status: 500 }); }

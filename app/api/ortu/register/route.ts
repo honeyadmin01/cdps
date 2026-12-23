@@ -17,6 +17,8 @@ export async function POST(req:Request){
     emailRedirectTo.searchParams.set("next","/ortu/claim");
     emailRedirectTo.searchParams.set("invite",token);
     const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{nama:name.trim()},emailRedirectTo:emailRedirectTo.toString()}});
+    if(error?.code==="over_email_send_rate_limit"||error?.message.toLowerCase().includes("email rate limit exceeded"))
+      return NextResponse.json({error:"Batas email konfirmasi Supabase sudah tercapai. Tunggu sampai kuota email pulih sebelum mencoba lagi, atau minta pengelola mengatur SMTP khusus di Supabase Auth."},{status:429});
     if(error)return NextResponse.json({error:error.message},{status:400});
     if(data.session)return NextResponse.json({success:true,session:true});
     return NextResponse.json({success:true,session:false,message:"Buka email konfirmasi. Tautan undangan berlaku 7 hari."});
