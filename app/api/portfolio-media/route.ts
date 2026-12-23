@@ -13,13 +13,28 @@ export async function GET(request: Request) {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { data: profile } = await db.from("profiles").select("role,is_active").eq("id", user.id).maybeSingle();
+  const { data: profile } = await db.from("profiles").select("role,is_active,school_id").eq("id", user.id).maybeSingle();
   if (!profile?.is_active || !["admin", "guru", "orang_tua"].includes(profile.role)) {
     return NextResponse.json({ error: "Akses foto tidak aktif." }, { status: 403 });
   }
-  const { data: portfolio } = await db.from("portfolios").select("id")
-    .contains("media_urls", [path]).limit(1).maybeSingle();
-  if (!portfolio) return NextResponse.json({ error: "Foto tidak ditemukan atau akses sudah dicabut." }, { status: 404 });
+
+  const legacyMatch = LEGACY_SUPABASE_PATH.exec(path);
+  const cpanelMatch = CPANEL_MEDIA_PATH.exec(path);
+  const schoolId = legacyMatch?.[1] ?? profile.school_id;
+  const studentId = legacyMatch?.[3] ?? cpanelMatch?.[1] ?? "";
+  if (!schoolId || !studentId) return NextResponse.json({ error: "Lokasi foto tidak valid." }, { status: 400 });
+  if (profile.role === "orang_tua") {
+    const { data: link } = await db.from("parent_student_links").select("student_id")
+      .eq("parent_id", user.id).eq("student_id", studentId).eq("school_id", schoolId).maybeSingle();
+    const { data: portfolio } = await db.from("portfolios").select("id")
+      .eq("student_id", studentId).eq("school_id", schoolId).contains("media_urls", [path]).limit(1).maybeSingle();
+    if (!link || !portfolio) return NextResponse.json({ error: "Foto tidak ditemukan atau akses sudah dicabut." }, { status: 404 });
+  } else {
+    if (profile.school_id !== schoolId) return NextResponse.json({ error: "Akses foto ditolak." }, { status: 404 });
+    const { data: student } = await db.from("students").select("id")
+      .eq("id", studentId).eq("school_id", schoolId).maybeSingle();
+    if (!student) return NextResponse.json({ error: "Siswa foto tidak ditemukan di sekolah ini." }, { status: 404 });
+  }
 
   if (LEGACY_SUPABASE_PATH.test(path)) {
     const { data, error } = await db.storage.from("cdps-portfolios").createSignedUrl(path, 60);
