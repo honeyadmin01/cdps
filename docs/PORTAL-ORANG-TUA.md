@@ -33,15 +33,17 @@ Memberi orang tua akses pribadi ke laporan dan portofolio anak yang terkait deng
 
 ## Tahap C — Interaksi
 
-- Orang tua mengonfirmasi sudah membaca laporan.
-- Pesan dua arah terkait anak dan laporan.
-- Notifikasi dalam aplikasi, lalu WhatsApp setelah integrasi dan persetujuan kanal tersedia.
+- Orang tua mengonfirmasi sudah membaca laporan terbit; konfirmasi dicatat per akun dan laporan.
+- Pesan teks dua arah tersedia di portal orang tua dan inbox admin/guru, dengan batas 2.000 karakter.
+- Pesan yang belum dibaca ditandai di dalam percakapan portal/inbox.
+- Notifikasi WhatsApp belum diaktifkan; perlu provider, persetujuan kanal, dan kebijakan biaya/pengiriman.
 
 ## Tahap D — Uji coba daycare
 
+- Jalankan checklist staging di bawah sebelum pilot; gunakan data dan alamat email uji, bukan data anak nyata.
 - Uji undangan kadaluarsa, token yang dipakai ulang, email yang tidak cocok, dua anak dalam satu akun, pencabutan akses, dan akses lintas sekolah.
-- Jalankan pilot dengan data uji terlebih dahulu.
-- Uji foto dari penyimpanan privat dan pastikan URL lama tidak lagi membuka media setelah kedaluwarsa.
+- Jalankan pilot dengan daycare setelah seluruh pemeriksaan staging lulus dan sekolah menyetujui cakupan pilot.
+- Uji foto dari penyimpanan privat dan pastikan URL lama tidak lagi membuka media setelah kedaluwarsa. Bagian ini tertunda sampai media privat diterapkan.
 
 ## Kriteria selesai untuk A dan B
 
@@ -57,7 +59,29 @@ Tahap A tersedia melalui halaman admin `/dashboard/orang-tua`. Admin memilih sis
 
 Tahap B tersedia di `/ortu`. Portal menampilkan laporan terbit dan portofolio teks untuk semua anak yang tertaut. Media portofolio belum ditampilkan sampai penyimpanan privat dan URL bertanda tangan diterapkan.
 
-Migration `00007_parent_portal.sql` harus dijalankan setelah migration sebelumnya. Signup, pengiriman email, dan akses perlu diuji di staging sebelum deployment produksi.
+Tahap C tersedia melalui migration `00008_parent_interactions.sql`: tabel konfirmasi baca dan pesan memakai RLS yang membatasi orang tua ke anak tertaut serta staf ke sekolahnya. Portal `/ortu` menyediakan konfirmasi baca dan percakapan; dashboard menyediakan inbox di `/dashboard/pesan-orang-tua`.
+
+Jalankan migration `00007_parent_portal.sql` dan `00008_parent_interactions.sql` setelah migration sebelumnya. Implementasi Tahap D belum dianggap lulus: checklist di bawah perlu dijalankan di staging, dan pilot daycare belum dilakukan.
+
+## Checklist staging Tahap D
+
+Catat tanggal, commit/deployment, akun uji, hasil, dan bukti untuk setiap skenario. Semua hasil harus `Lulus` sebelum pilot.
+
+| Skenario | Hasil yang diharapkan | Status |
+| --- | --- | --- |
+| Daftar dengan undangan valid dan email terverifikasi yang cocok | Akun tertaut ke anak yang diundang | Belum dijalankan |
+| Token kedaluwarsa atau token yang sudah dipakai | Penerimaan ditolak | Belum dijalankan |
+| Email akun tidak sama dengan email undangan | Penerimaan ditolak | Belum dijalankan |
+| Satu akun orang tua ditautkan ke dua anak | Hanya dua anak itu tampil; filter dan pesan tidak tercampur | Belum dijalankan |
+| Orang tua mengonfirmasi laporan terbit | Status dibaca tersimpan dan hanya terlihat pada akun tersebut | Belum dijalankan |
+| Orang tua mengakses atau mengubah laporan draf | Ditolak oleh RLS | Belum dijalankan |
+| Orang tua mengirim pesan lalu guru/admin membalas | Kedua pihak melihat urutan pesan dan status baca | Belum dijalankan |
+| Akun lain mencoba membaca/mengirim pesan untuk anak tersebut | Ditolak oleh RLS | Belum dijalankan |
+| Admin mencabut relasi orang tua-anak | Pembacaan, konfirmasi baru, dan pesan lanjutan tidak bisa dilakukan | Belum dijalankan |
+| Akun sekolah lain mencoba membaca percakapan | Tidak ada baris yang dapat dibaca | Belum dijalankan |
+| Foto portofolio dari storage privat | Belum bisa dinilai; belum ada URL bertanda tangan di portal | Tertunda |
+
+Setelah staging lulus, jadwalkan pilot terbatas dengan satu daycare, akun uji yang disetujui, dan periode pengamatan yang dicatat. Jangan memasukkan data anak nyata sebelum persetujuan, retensi, dan prosedur penghapusan ditetapkan.
 
 ## Operasional
 

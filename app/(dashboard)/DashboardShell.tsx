@@ -5,7 +5,7 @@ import { useState } from "react";
 import Logo from "@/components/Logo";
 import { TIER_FEATURES } from "@/utils/subscription";
 import {
-  LayoutDashboard, ClipboardList, FolderOpen, BarChart3, Users,
+  LayoutDashboard, ClipboardList, FolderOpen, BarChart3, Users, MessageCircle,
   MapPin, Bell, Eye, Settings, LogOut, Menu, X, Activity, Video,
 } from "lucide-react";
 
@@ -16,6 +16,7 @@ const ALL_NAV = [
   { href: "/dashboard/laporan", label: "Perkembangan", icon: BarChart3, feature: "laporan_triwulan" },
   { href: "/dashboard/manajemen", label: "Manajemen", icon: Users, feature: null },
   { href: "/dashboard/orang-tua", label: "Orang Tua", icon: Users, feature: null },
+  { href: "/dashboard/pesan-orang-tua", label: "Pesan Orang Tua", icon: MessageCircle, feature: null },
   { href: "/dashboard/monitoring", label: "Monitoring", icon: MapPin, feature: "live_cctv" },
   { href: "/dashboard/notifikasi", label: "Notifikasi", icon: Bell, feature: "notifikasi_wa" },
   { href: "/dashboard/absensi", label: "Absensi Guru", icon: Activity, feature: "absensi_geofence" },
@@ -44,6 +45,7 @@ export default function DashboardShell({
   const allowedFeatures = subscription?.features ?? TIER_FEATURES.gratis;
   const NAV = ALL_NAV.filter(n =>
     (n.href !== "/dashboard/orang-tua" || profile.role === "admin") &&
+    (n.href !== "/dashboard/pesan-orang-tua" || ["admin", "guru"].includes(profile.role)) &&
     (!n.feature || allowedFeatures.includes(n.feature)),
   );
 
