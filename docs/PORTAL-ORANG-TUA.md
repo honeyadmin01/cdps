@@ -27,7 +27,7 @@ Memberi orang tua akses pribadi ke laporan dan portofolio anak yang terkait deng
 - RLS membatasi data siswa, laporan, dan portofolio ke relasi akun-anak yang aktif.
 - Token undangan tidak menjadi kredensial setelah dipakai.
 - Persetujuan dicatat per undangan yang diterima.
-- Foto disimpan di bucket privat dan ditampilkan lewat URL bertanda tangan berdurasi singkat.
+- Foto disimpan di folder cPanel privat pada Lumizo. Browser mengambilnya dari `lumizo.my.id` lewat URL bertanda tangan yang berlaku lima menit.
 - Tampilkan hanya kolom yang diperlukan. Data kesehatan atau catatan internal guru memerlukan keputusan produk terpisah.
 - Sediakan penonaktifan akun, pencabutan relasi, koreksi data, dan prosedur penghapusan/retensi.
 
@@ -57,11 +57,11 @@ Memberi orang tua akses pribadi ke laporan dan portofolio anak yang terkait deng
 
 Tahap A tersedia melalui halaman admin `/dashboard/orang-tua`. Admin memilih siswa dan email, lalu membagikan tautan pribadi yang berlaku tujuh hari. Orang tua mendaftar dengan email undangan, mengonfirmasi email, menyetujui penggunaan data, lalu menerima tautan ke anak. Admin dapat melihat undangan yang belum dipakai dan mencabut tautan aktif.
 
-Tahap B tersedia di `/ortu`. Portal menampilkan laporan terbit dan portofolio untuk semua anak yang tertaut. Form isi portofolio tetap tersedia di dashboard dan di `https://lumizo.my.id/cdps-project/portfolio`; metadata portofolio disimpan di tabel `portfolios`, sedangkan file foto saja disimpan di cPanel pada `public_html/cdps-project/portfolio/tanggal_upload/id_anak/nama_file.jpg`. JPG, PNG, dan WebP dikompres di browser sebelum dikirim. File hasil kompres dibatasi 1,5 MB, sedangkan file sumber dibatasi 20 MB. Folder foto diblokir dari akses web langsung; aplikasi menampilkan foto melalui API setelah memeriksa akses akun. URL eksternal lama tetap didukung dan privasinya mengikuti host sumber.
+Tahap B tersedia di `/ortu`. Portal menampilkan laporan terbit dan portofolio untuk semua anak yang tertaut. Form isi portofolio tetap tersedia di dashboard dan di `https://lumizo.my.id/cdps-project/portfolio`; metadata portofolio disimpan di tabel `portfolios`, sedangkan file foto saja disimpan di cPanel pada `public_html/cdps-project/portfolio/tanggal_upload/id_anak/nama_file.jpg`. JPG, PNG, dan WebP dikompres di browser sebelum dikirim. File hasil kompres dibatasi 1,5 MB, sedangkan file sumber dibatasi 20 MB. Folder foto diblokir dari akses web langsung. Aplikasi memeriksa akses akun lalu membuat URL bertanda tangan ke `https://lumizo.my.id/cdps-project/media.php`; link kedaluwarsa setelah lima menit. URL eksternal lama tetap didukung dan privasinya mengikuti host sumber.
 
 Tahap C tersedia melalui migration `00008_parent_interactions.sql`: tabel konfirmasi baca dan pesan memakai RLS yang membatasi orang tua ke anak tertaut serta staf ke sekolahnya. Portal `/ortu` menyediakan konfirmasi baca dan percakapan; dashboard menyediakan inbox di `/dashboard/pesan-orang-tua`.
 
-Jalankan migration `00007_parent_portal.sql`, `00008_parent_interactions.sql`, `00009_private_portfolio_media.sql`, dan `00010_portfolio_upload_folders.sql` setelah migration sebelumnya. Untuk upload cPanel, unggah `cpanel/cdps-project-upload.php` sebagai `public_html/cdps-project/upload.php`, letakkan `cpanel/portfolio/.htaccess` di `public_html/cdps-project/portfolio/.htaccess`, dan buat `cdps-upload-config.php` di home cPanel dari file contoh. Atur `CDPS_CPANEL_UPLOAD_URL` dan `CDPS_CPANEL_UPLOAD_TOKEN` di Environment Variables Vercel. Folder foto dan API cPanel tidak dapat diaktifkan dari repository saja; keduanya perlu konfigurasi di akun cPanel. Implementasi Tahap D belum dianggap lulus: checklist di bawah perlu dijalankan di staging, dan pilot daycare belum dilakukan.
+Jalankan migration `00007_parent_portal.sql`, `00008_parent_interactions.sql`, `00009_private_portfolio_media.sql`, dan `00010_portfolio_upload_folders.sql` setelah migration sebelumnya. Untuk upload cPanel, unggah `cpanel/cdps-project-upload.php` sebagai `public_html/cdps-project/upload.php`, unggah `cpanel/cdps-project-media.php` sebagai `public_html/cdps-project/media.php`, letakkan `cpanel/portfolio/.htaccess` di `public_html/cdps-project/portfolio/.htaccess`, dan buat `cdps-upload-config.php` di home cPanel dari file contoh. Atur `CDPS_CPANEL_UPLOAD_URL` dan `CDPS_CPANEL_UPLOAD_TOKEN` di Environment Variables Vercel. Folder foto dan endpoint PHP perlu dipasang di akun cPanel. Implementasi Tahap D belum dianggap lulus: checklist di bawah perlu dijalankan di staging, dan pilot daycare belum dilakukan.
 
 ## Checklist staging Tahap D
 
@@ -80,7 +80,7 @@ Catat tanggal, commit/deployment, akun uji, hasil, dan bukti untuk setiap skenar
 | Admin mencabut relasi orang tua-anak | Pembacaan, konfirmasi baru, dan pesan lanjutan tidak bisa dilakukan | Belum dijalankan |
 | Akun sekolah lain mencoba membaca percakapan | Tidak ada baris yang dapat dibaca | Belum dijalankan |
 | Upload foto valid dan tipe/ukuran tidak valid | File sumber JPG/PNG/WebP sampai 20 MB diterima; hasil kompres maksimal 1,5 MB; tipe lain atau file lebih besar ditolak | Belum dijalankan |
-| Foto siswa tertaut dan siswa lain/sekolah lain | Hanya orang tua yang tertaut dapat membuat URL bertanda tangan; URL berakhir dalam satu menit | Belum dijalankan |
+| Foto siswa tertaut dan siswa lain/sekolah lain | Hanya orang tua yang tertaut dapat membuat URL bertanda tangan ke Lumizo; URL berakhir dalam lima menit | Belum dijalankan |
 | Kompresi foto di browser | Foto diperkecil sebelum upload dan tersimpan di folder tanggal upload lalu ID anak | Belum dijalankan |
 
 Setelah staging lulus, jadwalkan pilot terbatas dengan satu daycare, akun uji yang disetujui, dan periode pengamatan yang dicatat. Jangan memasukkan data anak nyata sebelum persetujuan, retensi, dan prosedur penghapusan ditetapkan.

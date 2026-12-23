@@ -1,6 +1,7 @@
 import { writableFields, portofolioFields } from "@/utils/school-input";
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
+import { signedCpanelMediaUrl } from "@/utils/cpanel-media";
 
 export async function GET(req: Request) {
   try {
@@ -24,6 +25,8 @@ export async function GET(req: Request) {
           ? String((entry as { url: unknown }).url) : "";
         if (!value) return null;
         if (/^https?:\/\//i.test(value)) return value;
+        const cpanelUrl = signedCpanelMediaUrl(value);
+        if (cpanelUrl) return cpanelUrl;
         return `/api/portfolio-media?path=${encodeURIComponent(value)}`;
       }));
       return { ...item, media_urls: media.filter(Boolean) };

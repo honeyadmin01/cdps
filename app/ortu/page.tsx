@@ -2,6 +2,7 @@ import {redirect} from "next/navigation";
 import ParentLogout from "@/components/ParentLogout";
 import ParentInteractions from "@/components/ParentInteractions";
 import {createClient} from "@/utils/supabase/server";
+import {signedCpanelMediaUrl} from "@/utils/cpanel-media";
 
 type Child={student_id:string;student_name:string;class_name:string|null;school_name:string;relationship:string;school_id:string};
 export default async function ParentPortal(){
@@ -20,6 +21,8 @@ export default async function ParentPortal(){
    const value=typeof entry==="string"?entry:entry&&typeof entry==="object"&&"url" in entry?String((entry as {url:unknown}).url):"";
    if(!value)return null;
    if(/^https?:\/\//i.test(value))return value;
+   const cpanelUrl=signedCpanelMediaUrl(value);
+   if(cpanelUrl)return cpanelUrl;
    return `/api/portfolio-media?path=${encodeURIComponent(value)}`;
   }));
   return {...item,media_urls:media.filter(Boolean)};
