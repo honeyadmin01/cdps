@@ -57,11 +57,11 @@ Memberi orang tua akses pribadi ke laporan dan portofolio anak yang terkait deng
 
 Tahap A tersedia melalui halaman admin `/dashboard/orang-tua`. Admin memilih siswa dan email, lalu membagikan tautan pribadi yang berlaku tujuh hari. Orang tua mendaftar dengan email undangan, mengonfirmasi email, menyetujui penggunaan data, lalu menerima tautan ke anak. Admin dapat melihat undangan yang belum dipakai dan mencabut tautan aktif.
 
-Tahap B tersedia di `/ortu`. Portal menampilkan laporan terbit dan portofolio untuk semua anak yang tertaut. Foto hasil upload menggunakan bucket privat dan URL bertanda tangan selama satu menit. Guru/admin mengunggah JPG, PNG, atau WebP maksimal 5 MB dari form portofolio. URL eksternal lama tetap didukung dan privasinya mengikuti host sumber.
+Tahap B tersedia di `/ortu`. Portal menampilkan laporan terbit dan portofolio untuk semua anak yang tertaut. Form upload ada di `https://lumizo.my.id/cdps-project/portfolio`; JPG, PNG, dan WebP dikompres di browser sebelum dikirim. File hasil kompres dibatasi 1,5 MB, sedangkan file sumber dibatasi 20 MB. Path storage berbentuk `school_id/tanggal_upload/student_id/nama_file`. Foto hasil upload menggunakan bucket privat dan URL bertanda tangan selama satu menit. URL eksternal lama tetap didukung dan privasinya mengikuti host sumber.
 
 Tahap C tersedia melalui migration `00008_parent_interactions.sql`: tabel konfirmasi baca dan pesan memakai RLS yang membatasi orang tua ke anak tertaut serta staf ke sekolahnya. Portal `/ortu` menyediakan konfirmasi baca dan percakapan; dashboard menyediakan inbox di `/dashboard/pesan-orang-tua`.
 
-Jalankan migration `00007_parent_portal.sql`, `00008_parent_interactions.sql`, dan `00009_private_portfolio_media.sql` setelah migration sebelumnya. Implementasi Tahap D belum dianggap lulus: checklist di bawah perlu dijalankan di staging, dan pilot daycare belum dilakukan.
+Jalankan migration `00007_parent_portal.sql`, `00008_parent_interactions.sql`, `00009_private_portfolio_media.sql`, dan `00010_portfolio_upload_folders.sql` setelah migration sebelumnya. Implementasi Tahap D belum dianggap lulus: checklist di bawah perlu dijalankan di staging, dan pilot daycare belum dilakukan.
 
 ## Checklist staging Tahap D
 
@@ -79,8 +79,9 @@ Catat tanggal, commit/deployment, akun uji, hasil, dan bukti untuk setiap skenar
 | Akun lain mencoba membaca/mengirim pesan untuk anak tersebut | Ditolak oleh RLS | Belum dijalankan |
 | Admin mencabut relasi orang tua-anak | Pembacaan, konfirmasi baru, dan pesan lanjutan tidak bisa dilakukan | Belum dijalankan |
 | Akun sekolah lain mencoba membaca percakapan | Tidak ada baris yang dapat dibaca | Belum dijalankan |
-| Upload foto valid dan tipe/ukuran tidak valid | JPG/PNG/WebP sampai 5 MB diterima; tipe lain atau file lebih besar ditolak | Belum dijalankan |
+| Upload foto valid dan tipe/ukuran tidak valid | File sumber JPG/PNG/WebP sampai 20 MB diterima; hasil kompres maksimal 1,5 MB; tipe lain atau file lebih besar ditolak | Belum dijalankan |
 | Foto siswa tertaut dan siswa lain/sekolah lain | Hanya orang tua yang tertaut dapat membuat URL bertanda tangan; URL berakhir dalam satu menit | Belum dijalankan |
+| Kompresi foto di browser | Foto diperkecil sebelum upload dan tersimpan di folder tanggal upload lalu ID anak | Belum dijalankan |
 
 Setelah staging lulus, jadwalkan pilot terbatas dengan satu daycare, akun uji yang disetujui, dan periode pengamatan yang dicatat. Jangan memasukkan data anak nyata sebelum persetujuan, retensi, dan prosedur penghapusan ditetapkan.
 

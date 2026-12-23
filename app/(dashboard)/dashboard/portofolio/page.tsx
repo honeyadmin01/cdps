@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Search, CalendarDays, Plus, X, Loader2, Upload } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import Link from "next/link";
 
 const ASPEK_LIST = [
   { key: "motorik", label: "Motorik" },
@@ -15,7 +16,7 @@ const ASPEK_LIST = [
   { key: "fisik", label: "Fisik" },
 ];
 
-function PortofolioSection() {
+function PortofolioSection({ allowUpload }: { allowUpload: boolean }) {
   const [data, setData] = useState<any[]>([]);
   const [lightbox, setLightbox] = useState<{ url: string; nama: string } | null>(null);
   const [modal, setModal] = useState(false);
@@ -61,13 +62,45 @@ function PortofolioSection() {
     const student = siswaList.find((item: any) => item.id === form.student_id);
     if (!student?.school_id || !form.student_id) { setUploadError("Pilih siswa sebelum mengunggah foto."); return; }
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setUploadError("Gunakan foto JPG, PNG, atau WebP."); return; }
-    if (file.size > 5 * 1024 * 1024) { setUploadError("Ukuran foto maksimal 5 MB."); return; }
+    if (file.size > 20 * 1024 * 1024) { setUploadError("Ukuran file awal maksimal 20 MB."); return; }
 
     setUploading(true); setUploadError("");
-    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
-    const path = `${student.school_id}/${student.id}/${crypto.randomUUID()}.${extension}`;
-    const { error } = await storage.storage.from("cdps-portfolios").upload(path, file, {
-      cacheControl: "3600", contentType: file.type, upsert: false,
+    let bitmap: ImageBitmap | null = null;
+    let compressed: Blob | null = null;
+    try {
+      bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      for (const [maxEdge, quality] of [[1600, 0.82], [1400, 0.78], [1200, 0.74], [1000, 0.68], [800, 0.62], [640, 0.55], [480, 0.48]]) {
+        const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Browser tidak dapat memproses gambar.");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        compressed = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (!compressed) throw new Error("Gagal mengompres gambar.");
+        if (compressed.size <= 1.5 * 1024 * 1024) break;
+      }
+    } catch {
+      setUploadError("Gambar gagal diproses. Coba file gambar lain.");
+      setUploading(false);
+      return;
+    } finally {
+      bitmap?.close();
+    }
+    if (!compressed) { setUploadError("Gambar gagal dikompres."); setUploading(false); return; }
+    if (compressed.size > 1.5 * 1024 * 1024) {
+      setUploadError("Foto masih terlalu besar setelah dikompres. Pilih gambar yang lebih kecil.");
+      setUploading(false);
+      return;
+    }
+    const now = new Date();
+    const uploadDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const path = `${student.school_id}/${uploadDate}/${student.id}/${crypto.randomUUID()}.jpg`;
+    const { error } = await storage.storage.from("cdps-portfolios").upload(path, compressed, {
+      cacheControl: "3600", contentType: "image/jpeg", upsert: false,
     });
     if (error) setUploadError("Upload gagal. Pastikan migration storage sudah diterapkan, lalu coba lagi.");
     else {
@@ -96,9 +129,9 @@ function PortofolioSection() {
   const [mediaInput, setMediaInput] = useState("");
 
   return (<div className="max-w-6xl mx-auto">
-    <div className="mb-6 flex justify-end">
+    {allowUpload && <div className="mb-6 flex justify-end">
       <button onClick={() => setModal(true)} className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-light text-white text-sm font-bold px-4 py-2 rounded-lg transition-all"><Plus size={16} /> Portofolio Baru</button>
-    </div>
+    </div>}
     {data.length === 0 ? <div className="bg-white rounded-xl p-8 text-center text-sm text-gray-400 border border-gray-100">Belum ada portofolio</div>
     : <div className="grid md:grid-cols-2 gap-6">{data.map((p: any) => <div key={p.id} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="p-4 sm:p-5 border-b border-gray-50">
@@ -131,7 +164,7 @@ function PortofolioSection() {
       <div className="absolute bottom-4 text-white/60 text-sm">{lightbox.nama}</div>
     </div>}
 
-    {modal && <Modal title="Portofolio Baru" onClose={() => { void closeModal(); }}>
+    {allowUpload && modal && <Modal title="Portofolio Baru" onClose={() => { void closeModal(); }}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Siswa</label>
@@ -168,7 +201,7 @@ function PortofolioSection() {
               {uploading ? "Mengunggah..." : "Upload foto"}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading || !form.student_id} onChange={handleUpload} />
             </label>
-            <span className="text-xs text-gray-500">JPG, PNG, WebP · Maksimal 5 MB</span>
+              <span className="text-xs text-gray-500">JPG, PNG, WebP · otomatis dikompres · file awal maks. 20 MB</span>
           </div>
           {uploadError && <p role="alert" className="mb-2 text-xs text-red-600">{uploadError}</p>}
           <div className="flex gap-2 mb-2">
@@ -281,7 +314,7 @@ const TABS = [
   { key: "riwayat", label: "Riwayat" },
 ];
 
-export default function PortofolioPage() {
+export default function PortofolioPage({ enableUpload = false }: { enableUpload?: boolean }) {
   const [tab, setTab] = useState("portofolio");
 
   return (
@@ -291,6 +324,8 @@ export default function PortofolioPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Portofolio</h1>
           <p className="text-gray-500 text-sm mt-1">Dokumentasi foto kegiatan siswa</p>
         </div>
+        <div className="flex items-center gap-3">
+        {!enableUpload && <Link href="https://lumizo.my.id/cdps-project/portfolio" className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-light">Upload portofolio</Link>}
         <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
@@ -299,8 +334,9 @@ export default function PortofolioPage() {
             </button>
           ))}
         </div>
+        </div>
       </div>
-      {tab === "portofolio" && <PortofolioSection />}
+      {tab === "portofolio" && <PortofolioSection allowUpload={enableUpload} />}
       {tab === "riwayat" && <RiwayatPortofolioSection />}
     </div>
   );
