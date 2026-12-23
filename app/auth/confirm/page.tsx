@@ -49,7 +49,8 @@ export default function ConfirmEmailPage() {
         return;
       }
 
-      router.replace(invite ? `${next}?token=${encodeURIComponent(invite)}` : next);
+      const savedInvite = invite || (next === "/ortu/claim" ? sessionStorage.getItem("cdps_parent_invite") : null);
+      router.replace(savedInvite ? `${next}?token=${encodeURIComponent(savedInvite)}` : next);
       router.refresh();
     }
 
