@@ -13,9 +13,15 @@ export async function createClient() {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
+          // Server Components can read cookies but cannot modify the response.
+          // The root Proxy refreshes Supabase auth cookies before rendering.
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options),
+            );
+          } catch {
+            // Ignore writes in a Server Component; Route Handlers and Proxy can persist them.
+          }
         },
       },
     },
