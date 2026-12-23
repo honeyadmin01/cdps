@@ -24,8 +24,7 @@ export async function GET(req: Request) {
           ? String((entry as { url: unknown }).url) : "";
         if (!value) return null;
         if (/^https?:\/\//i.test(value)) return value;
-        const { data: signed, error: signError } = await supabase.storage.from("cdps-portfolios").createSignedUrl(value, 60);
-        return signError ? null : signed.signedUrl;
+        return `/api/portfolio-media?path=${encodeURIComponent(value)}`;
       }));
       return { ...item, media_urls: media.filter(Boolean) };
     }));

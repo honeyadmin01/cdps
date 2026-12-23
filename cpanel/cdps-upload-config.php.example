@@ -1,0 +1,7 @@
+<?php
+return [
+    // Use the same random secret configured as CDPS_CPANEL_UPLOAD_TOKEN in Vercel.
+    'token' => 'REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS',
+    // This maps to public_html/cdps-project/portfolio on cPanel.
+    'portfolio_dir' => __DIR__ . '/public_html/cdps-project/portfolio',
+];

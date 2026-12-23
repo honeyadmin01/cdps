@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Search, CalendarDays, Plus, X, Loader2, Upload } from "lucide-react";
-import { createClient } from "@/utils/supabase/client";
 
 const ASPEK_LIST = [
   { key: "motorik", label: "Motorik" },
@@ -24,7 +23,6 @@ function PortofolioSection({ allowUpload }: { allowUpload: boolean }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [mediaPreviews, setMediaPreviews] = useState<Record<string, string>>({});
-  const storage = createClient();
 
   const load = useCallback(async () => {
     const [d, s] = await Promise.all([fetch("/api/portofolio").then(r => r.json()), fetch("/api/siswa").then(r => r.json())]);
@@ -95,23 +93,22 @@ function PortofolioSection({ allowUpload }: { allowUpload: boolean }) {
       setUploading(false);
       return;
     }
-    const now = new Date();
-    const uploadDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const path = `${student.school_id}/${uploadDate}/${student.id}/${crypto.randomUUID()}.jpg`;
-    const { error } = await storage.storage.from("cdps-portfolios").upload(path, compressed, {
-      cacheControl: "3600", contentType: "image/jpeg", upsert: false,
-    });
-    if (error) setUploadError("Upload gagal. Pastikan migration storage sudah diterapkan, lalu coba lagi.");
+    const payload = new FormData();
+    payload.append("student_id", student.id);
+    payload.append("file", compressed, "portfolio.jpg");
+    const response = await fetch("/api/portfolio-media/upload", { method: "POST", body: payload });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) setUploadError(result.error || "Upload gagal. Pastikan endpoint upload cPanel dan Environment Variables Vercel sudah disiapkan.");
     else {
-      setForm((current: any) => ({ ...current, media_urls: [...(current.media_urls || []), path] }));
-      setMediaPreviews((current) => ({ ...current, [path]: URL.createObjectURL(file) }));
+      setForm((current: any) => ({ ...current, media_urls: [...(current.media_urls || []), result.path] }));
+      setMediaPreviews((current) => ({ ...current, [result.path]: URL.createObjectURL(file) }));
     }
     setUploading(false);
   };
 
   const removeMedia = async (value: string) => {
     if (!/^https?:\/\//i.test(value)) {
-      await storage.storage.from("cdps-portfolios").remove([value]);
+      await fetch("/api/portfolio-media/upload", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: value }) });
       if (mediaPreviews[value]) URL.revokeObjectURL(mediaPreviews[value]);
     }
     setMediaPreviews((current) => { const next = { ...current }; delete next[value]; return next; });
@@ -120,7 +117,7 @@ function PortofolioSection({ allowUpload }: { allowUpload: boolean }) {
 
   const closeModal = async () => {
     const stagedPaths = (form.media_urls || []).filter((value: string) => !/^https?:\/\//i.test(value));
-    if (stagedPaths.length) await storage.storage.from("cdps-portfolios").remove(stagedPaths);
+    await Promise.all(stagedPaths.map((path: string) => fetch("/api/portfolio-media/upload", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }) })));
     Object.values(mediaPreviews).forEach((url) => URL.revokeObjectURL(url));
     setMediaPreviews({}); setUploadError(""); setModal(false); resetForm();
   };

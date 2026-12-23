@@ -20,8 +20,7 @@ export default async function ParentPortal(){
    const value=typeof entry==="string"?entry:entry&&typeof entry==="object"&&"url" in entry?String((entry as {url:unknown}).url):"";
    if(!value)return null;
    if(/^https?:\/\//i.test(value))return value;
-   const {data,error}=await db.storage.from("cdps-portfolios").createSignedUrl(value,60);
-   return error?null:data.signedUrl;
+   return `/api/portfolio-media?path=${encodeURIComponent(value)}`;
   }));
   return {...item,media_urls:media.filter(Boolean)};
  }));
