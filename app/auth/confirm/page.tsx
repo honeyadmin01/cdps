@@ -13,10 +13,10 @@ export default function ConfirmEmailPage() {
     let active = true;
     const query = new URLSearchParams(window.location.search);
     const requestedNext = query.get("next");
-    const next = requestedNext === "/onboarding" || requestedNext === "/ortu/claim"
+    const next = requestedNext === "/onboarding" || requestedNext === "/ortu/claim" || requestedNext === "/guru/claim"
       ? requestedNext
       : "/dashboard";
-    const invite = next === "/ortu/claim" ? query.get("invite") : null;
+    const invite = next === "/ortu/claim" || next === "/guru/claim" ? query.get("invite") : null;
 
     async function confirmEmail() {
       const params = new URLSearchParams(window.location.hash.slice(1));
@@ -49,7 +49,9 @@ export default function ConfirmEmailPage() {
         return;
       }
 
-      const savedInvite = invite || (next === "/ortu/claim" ? sessionStorage.getItem("cdps_parent_invite") : null);
+      const savedInvite = invite || (next === "/ortu/claim"
+        ? sessionStorage.getItem("cdps_parent_invite")
+        : next === "/guru/claim" ? sessionStorage.getItem("cdps_teacher_invite") : null);
       router.replace(savedInvite ? `${next}?token=${encodeURIComponent(savedInvite)}` : next);
       router.refresh();
     }

@@ -6,10 +6,20 @@ import Link from "next/link";
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [clientError, setClientError] = useState("");
+  const [nextPath, setNextPath] = useState("/dashboard");
 
   useEffect(() => {
-    const error = new URLSearchParams(window.location.search).get("error");
+    const query = new URLSearchParams(window.location.search);
+    const error = query.get("error");
     if (error) setClientError(error);
+    const requested = query.get("next");
+    if (requested) {
+      try {
+        const target = new URL(requested, window.location.origin);
+        const token = target.searchParams.get("token");
+        if (target.origin === window.location.origin && target.pathname === "/guru/claim" && token && /^[0-9a-f]{64}$/i.test(token)) setNextPath(`/guru/claim?token=${encodeURIComponent(token)}`);
+      } catch { /* Ignore unsafe redirect paths. */ }
+    }
   }, []);
 
   return (
@@ -24,6 +34,7 @@ export default function LoginPage() {
           onSubmit={() => setLoading(true)}
           className="space-y-4"
         >
+          <input type="hidden" name="next" value={nextPath} />
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
             <input

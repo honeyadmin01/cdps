@@ -6,83 +6,59 @@ function getClientIp(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
 
-export async function POST(req: Request) {
-  const ip = getClientIp(req);
-  const { allowed, retryAfterMs } = checkRateLimit(`login:${ip}`);
-  if (!allowed) {
-    return NextResponse.redirect(
-      new URL(`/login?error=Terlalu+banyak+percobaan.+Coba+lagi+dalam+${Math.ceil(retryAfterMs / 1000)}+detik.`, req.url),
-      { status: 303 },
-    );
-  }
-
+function safeNext(value: string | null, origin: string) {
+  if (!value) return "/dashboard";
   try {
-    const ct = req.headers.get("content-type") || "";
+    const target = new URL(value, origin);
+    const token = target.searchParams.get("token");
+    if (target.origin === origin && target.pathname === "/guru/claim" && token && /^[0-9a-f]{64}$/i.test(token)) {
+      return `/guru/claim?token=${encodeURIComponent(token)}`;
+    }
+  } catch { /* Use the dashboard for invalid redirect values. */ }
+  return "/dashboard";
+}
 
+function loginError(req: Request, error: string, next: string) {
+  const url = new URL("/login", req.url);
+  url.searchParams.set("error", error);
+  if (next !== "/dashboard") url.searchParams.set("next", next);
+  return NextResponse.redirect(url, { status: 303 });
+}
+
+export async function POST(req: Request) {
+  const { allowed, retryAfterMs } = checkRateLimit(`login:${getClientIp(req)}`);
+  if (!allowed) return NextResponse.redirect(new URL(`/login?error=Terlalu+banyak+percobaan.+Coba+lagi+dalam+${Math.ceil(retryAfterMs / 1000)}+detik.`, req.url), { status: 303 });
+
+  let next = "/dashboard";
+  try {
+    const contentType = req.headers.get("content-type") || "";
     let email: string;
     let password: string;
-
-    if (ct.includes("application/x-www-form-urlencoded")) {
-      const text = await req.text();
-      const params = new URLSearchParams(text);
+    if (contentType.includes("application/x-www-form-urlencoded")) {
+      const params = new URLSearchParams(await req.text());
       email = params.get("email") || "";
       password = params.get("password") || "";
+      next = safeNext(params.get("next"), new URL(req.url).origin);
     } else {
       const json = await req.json();
       email = json.email || "";
       password = json.password || "";
+      next = safeNext(typeof json.next === "string" ? json.next : null, new URL(req.url).origin);
     }
+    if (!email || !password) return loginError(req, "Email dan password wajib diisi", next);
 
-    if (!email || !password) {
-      return NextResponse.redirect(
-        new URL("/login?error=Email+dan+password+wajib+diisi", req.url),
-        { status: 303 },
-      );
-    }
-
-    const response = NextResponse.redirect(new URL("/dashboard", req.url), { status: 303 });
-
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return [];
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              response.cookies.set(name, value, options),
-            );
-          },
-        },
+    const response = NextResponse.redirect(new URL(next, req.url), { status: 303 });
+    const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      cookies: {
+        getAll() { return []; },
+        setAll(cookiesToSet) { cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); },
       },
-    );
-
+    });
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-    if (error) {
-      return NextResponse.redirect(
-        new URL(
-          `/login?error=${error.message === "Invalid login credentials" ? "Email+atau+password+salah" : error.message}`,
-          req.url,
-        ),
-        { status: 303 },
-      );
-    }
-
-    if (!data.session) {
-      return NextResponse.redirect(
-        new URL("/login?error=Gagal+mendapatkan+sesi", req.url),
-        { status: 303 },
-      );
-    }
-
+    if (error) return loginError(req, error.message === "Invalid login credentials" ? "Email atau password salah" : error.message, next);
+    if (!data.session) return loginError(req, "Gagal mendapatkan sesi", next);
     return response;
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Terjadi kesalahan server";
-    const url = new URL("/login", req.url);
-    url.searchParams.set("error", msg);
-    return NextResponse.redirect(url, { status: 303 });
+  } catch (cause) {
+    return loginError(req, cause instanceof Error ? cause.message : "Terjadi kesalahan server", next);
   }
 }

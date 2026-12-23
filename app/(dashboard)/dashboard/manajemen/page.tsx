@@ -3,11 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { Search, Plus, X, Loader2, Users, UserCheck, Calendar, Settings, Pencil, Trash2 } from "lucide-react";
 
-type Siswa = { id: string; nama: string; nis: string; kelas?: string; ortu_nama: string; ortu_wa: string; status: string; classes?: { nama: string } | null; tempat_lahir: string; tanggal_lahir: string };
+type Siswa = { id: string; nama: string; nis: string; class_id?: string | null; kelas?: string; ortu_nama: string; ortu_wa: string; status: string; classes?: { nama: string } | null; tempat_lahir: string; tanggal_lahir: string };
 type Kelas = { id: string; nama: string; usia: string; wali_id: string; status: string };
 type Guru = { id: string; nama: string; email: string; role: string; is_active: boolean; phone: string };
 
-const emptySiswa = { nama: "", nis: "", ortu_nama: "", ortu_wa: "", status: "Aktif", tempat_lahir: "", tanggal_lahir: "" };
+const emptySiswa = { nama: "", nis: "", class_id: "", ortu_nama: "", ortu_wa: "", status: "Aktif", tempat_lahir: "", tanggal_lahir: "" };
 const emptyKelas = { nama: "", usia: "", wali_id: "", status: "Aktif" };
 
 function SiswaTab() {
@@ -33,6 +33,7 @@ function SiswaTab() {
       setForm({
         nama: modal.edit.nama ?? "",
         nis: modal.edit.nis ?? "",
+        class_id: modal.edit.class_id ?? "",
         ortu_nama: modal.edit.ortu_nama ?? "",
         ortu_wa: modal.edit.ortu_wa ?? "",
         status: modal.edit.status ?? "Aktif",
@@ -139,6 +140,7 @@ function SiswaTab() {
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">NIS</label><input value={form.nis} onChange={e => setForm(p => ({ ...p, nis: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Status</label><select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"><option value="Aktif">Aktif</option><option value="Alumni">Alumni</option></select></div>
         </div>
+        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Kelas</label><select value={form.class_id} onChange={e => setForm(p => ({ ...p, class_id: e.target.value }))} className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"><option value="">Belum ditempatkan di kelas</option>{kelasList.map(k => <option key={k.id} value={k.id}>{k.nama}{k.usia ? ` · ${k.usia}` : ""}</option>)}</select>{kelasList.length === 0 && <p className="mt-1 text-xs text-gray-500">Buat kelas terlebih dahulu di tab Kelas.</p>}</div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tempat Lahir</label><input value={form.tempat_lahir} onChange={e => setForm(p => ({ ...p, tempat_lahir: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tanggal Lahir</label><input type="date" value={form.tanggal_lahir} onChange={e => setForm(p => ({ ...p, tanggal_lahir: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
@@ -169,8 +171,7 @@ function KelasTab() {
     setGuruList(g);
     const map: Record<string, number> = {};
     for (const siswa of s) {
-      const namaKelas = siswa.classes?.nama;
-      if (namaKelas) map[namaKelas] = (map[namaKelas] || 0) + 1;
+      if (siswa.class_id) map[siswa.class_id] = (map[siswa.class_id] || 0) + 1;
     }
     setSiswaMap(map);
   }, []);
@@ -195,7 +196,7 @@ function KelasTab() {
       <div className="grid grid-cols-3 gap-4 flex-1">
         <StatBox value={data.length} label="Total Kelas" />
         <StatBox value={data.filter(k => k.status === "Aktif").length} label="Aktif" className="text-green-600" />
-        <StatBox value={Object.values(siswaMap).reduce((a, b) => a + b, 0)} label="Total Siswa" />
+        <StatBox value={Object.values(siswaMap).reduce((a, b) => a + b, 0)} label="Siswa di Kelas" />
       </div>
       <button onClick={() => setModal({ open: true })} className="ml-4 inline-flex items-center gap-1.5 bg-primary hover:bg-primary-light text-white text-sm font-bold px-4 py-2 rounded-lg transition-all"><Plus size={16} /> Tambah</button>
     </div>
@@ -207,7 +208,7 @@ function KelasTab() {
             <span className="text-xs font-bold bg-primary-pale text-primary px-3 py-1 rounded-full">{cls.usia}</span>
           </div>
           <div className="space-y-3">
-            <div className="flex items-center gap-3 text-sm"><Users size={16} className="text-primary" /><span className="text-gray-600"><strong className="text-gray-900">{siswaMap[cls.nama] || 0}</strong> siswa</span></div>
+            <div className="flex items-center gap-3 text-sm"><Users size={16} className="text-primary" /><span className="text-gray-600"><strong className="text-gray-900">{siswaMap[cls.id] || 0}</strong> siswa</span></div>
             <div className="flex items-center gap-3 text-sm"><UserCheck size={16} className="text-accent" /><span className="text-gray-600">Wali: <strong className="text-gray-900">{guruList.find(g => g.id === cls.wali_id)?.nama || "–"}</strong></span></div>
             <div className="flex items-center gap-3 text-sm"><Calendar size={16} className="text-secondary" /><span className="text-gray-600">2026/2027</span></div>
           </div>
@@ -240,8 +241,26 @@ function KelasTab() {
 function GuruTab() {
   const [data, setData] = useState<Guru[]>([]);
   const [search, setSearch] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [inviteUrl, setInviteUrl] = useState("");
+  const [inviteError, setInviteError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => { fetch("/api/guru").then(r => r.json()).then(setData); }, []);
+  const load = useCallback(async () => { const response = await fetch("/api/guru"); const result = await response.json(); if (response.ok) setData(result); }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  const submitInvite = async (event: React.FormEvent) => {
+    event.preventDefault(); setSaving(true); setInviteError(""); setInviteUrl("");
+    try {
+      const response = await fetch("/api/guru", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nama: name, email }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Undangan guru gagal dibuat.");
+      setInviteUrl(result.url); setName(""); setEmail(""); await load();
+    } catch (error) { setInviteError(error instanceof Error ? error.message : "Tidak dapat membuat undangan."); }
+    finally { setSaving(false); }
+  };
 
   const filtered = data.filter(g => !search || g.nama.toLowerCase().includes(search.toLowerCase()));
   const aktif = data.filter(g => g.is_active).length;
@@ -253,11 +272,12 @@ function GuruTab() {
       <StatBox value={data.length - aktif} label="Nonaktif / Izin" className="text-gray-400" />
     </div>
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-gray-100">
+      <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-xs">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari guru..." className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
         </div>
+        <button onClick={() => { setInviteOpen(true); setInviteError(""); }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-light"><Plus size={16} />Undang Guru</button>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -281,6 +301,14 @@ function GuruTab() {
         </table>
       </div>
     </div>
+    {inviteOpen && <Modal title="Undang Guru" onClose={() => setInviteOpen(false)}><form onSubmit={submitInvite} className="space-y-4">
+      <p className="text-sm leading-6 text-gray-600">Buat akun guru melalui undangan. Salin tautan setelah dibuat dan kirimkan secara pribadi kepada guru.</p>
+      <div><label className="mb-1 block text-sm font-semibold text-gray-700">Nama guru</label><input required value={name} onChange={event => setName(event.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm" /></div>
+      <div><label className="mb-1 block text-sm font-semibold text-gray-700">Email guru</label><input required type="email" value={email} onChange={event => setEmail(event.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm" /></div>
+      {inviteError && <p role="alert" className="text-sm text-red-700">{inviteError}</p>}
+      {inviteUrl && <div className="rounded-xl bg-green-50 p-3"><p className="text-xs font-semibold text-green-800">Tautan undangan siap dibagikan</p><p className="mt-1 break-all text-xs text-green-700">{inviteUrl}</p><button type="button" onClick={() => void navigator.clipboard.writeText(inviteUrl)} className="mt-2 text-xs font-bold text-green-800 underline">Salin tautan</button><p className="mt-1 text-[11px] text-green-700">Undangan berlaku 7 hari.</p></div>}
+      <div className="flex justify-end gap-3 pt-1"><button type="button" onClick={() => setInviteOpen(false)} className="rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-500 hover:bg-gray-50">Tutup</button><button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving && <Loader2 size={16} className="animate-spin" />}Buat Undangan</button></div>
+    </form></Modal>}
   </div>);
 }
 
