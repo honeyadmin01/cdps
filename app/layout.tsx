@@ -61,8 +61,8 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/logo.svg",
-    apple: "/logo.png",
+    icon: "/cdps.png",
+    apple: "/cdps.png",
   },
   manifest: "/site.webmanifest",
   openGraph: {

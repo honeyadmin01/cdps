@@ -12,10 +12,10 @@ export default function Logo({
   return (
     <div className={`inline-flex items-center ${className}`}>
       <Image
-        src="/logo.png"
+        src="/cdps.png"
         alt="CDPS - Child Development Portal System"
-        width={h * 3}
-        height={h}
+        width={1849}
+        height={578}
         priority
         className="object-contain"
         style={{ height: h, width: "auto" }}

@@ -4,7 +4,7 @@ const organizationSchema = {
   name: "Lumizo",
   alternateName: "CDPS by Lumizo",
   url: "https://cdps.lumizo.my.id",
-  logo: "https://cdps.lumizo.my.id/logo.png",
+  logo: "https://cdps.lumizo.my.id/cdps.png",
   description:
     "Penyedia platform Child Development Portal System (CDPS) untuk sekolah anak usia dini dalam mengelola dan memantau perkembangan anak.",
   contactPoint: [
