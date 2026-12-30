@@ -1,5 +1,21 @@
 # Operasional CDPS
 
+## Admin platform (`/admin`)
+
+Akses admin platform (pengelolaan akun pengguna lintas sekolah) diberikan lewat tabel `platform_admins`, terpisah dari operator billing (`billing_operators`). Terapkan migration `00013_platform_admin.sql` terlebih dahulu.
+
+Tambahkan admin platform pertama (bootstrap) melalui SQL Editor Supabase:
+
+```sql
+insert into public.platform_admins(user_id)
+select id from auth.users where email = 'admin@lumizo.my.id'
+on conflict (user_id) do nothing;
+```
+
+Periksa email/UUID tujuan sebelum menjalankan perintah. Setelah admin pertama tersedia, penambahan dan pencabutan admin platform maupun operator billing dilakukan lewat halaman `/admin/akses` (dengan proteksi admin platform terakhir). Pencabutan akses tidak menghapus akun.
+
+Fitur admin yang memanggil Supabase Auth Admin API (reset password/cabut sesi) membutuhkan variabel server-only `SUPABASE_SERVICE_ROLE_KEY` di environment Vercel. Jangan pernah memakai prefix `NEXT_PUBLIC_` atau meng-commit nilainya.
+
 ## Akses pengelola
 
 Halaman internal tersedia di `/pengelola/langganan`. Tambahkan hanya akun staf CDPS tepercaya sebagai operator billing melalui SQL Editor Supabase:

@@ -39,7 +39,7 @@ Dikelola oleh **Lumizo** — produksi: `https://cdps.lumizo.my.id`.
 
 2. Salin env var yang dibutuhkan ke `.env.local` (lihat tabel di bawah). File `.env*` tidak di-commit.
 
-3. Jalankan migration Supabase secara berurutan dari `supabase/migrations/00001_schema.sql` sampai `00012_perf_indexes.sql` (lewat Supabase CLI `supabase db push` atau SQL Editor).
+3. Jalankan migration Supabase secara berurutan dari `supabase/migrations/00001_schema.sql` sampai `00013_platform_admin.sql` (lewat Supabase CLI `supabase db push` atau SQL Editor).
 
 4. (Opsional) Siapkan endpoint upload/media cPanel dan isi `CDPS_CPANEL_UPLOAD_*`. Panduan lengkap ada di [`cpanel/README.md`](cpanel/README.md).
 
@@ -57,6 +57,7 @@ Dikelola oleh **Lumizo** — produksi: `https://cdps.lumizo.my.id`.
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Ya | URL project Supabase. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Ya | Anon/publishable key Supabase. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Untuk fitur admin | Service role key Supabase (server-only, tanpa prefix `NEXT_PUBLIC_`) untuk reset password/cabut sesi di halaman `/admin`. |
 | `CDPS_CPANEL_UPLOAD_URL` | Opsional* | Endpoint upload PHP di cPanel, mis. `https://lumizo.my.id/cdps-project/upload.php`. |
 | `CDPS_CPANEL_UPLOAD_TOKEN` | Opsional* | Secret bersama antara aplikasi dan `cdps-upload-config.php` (min. 32 karakter). |
 | `NEXT_PUBLIC_GA_ID` | Opsional | ID Google Analytics; script gtag hanya dimuat setelah pengguna menyetujui cookie. |
@@ -136,7 +137,7 @@ components/
   ui/                komponen UI bersama (Modal, Avatar, StatBox, dll.)
 lib/                 data blog
 utils/               auth helper, rate limiter, pagination, API error, cPanel media
-supabase/migrations/ migration SQL (00001–00012)
+supabase/migrations/ migration SQL (00001–00013)
 cpanel/              endpoint PHP upload/media foto portofolio
 docs/                dokumentasi operasional & arsip
 proxy.ts             proxy Next 16 pengganti middleware
