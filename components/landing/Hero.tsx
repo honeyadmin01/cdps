@@ -50,7 +50,7 @@ export default function Hero() {
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[.95fr_1.05fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-20">
         <div>
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/10 bg-white px-3.5 py-2 text-xs font-semibold text-primary shadow-sm"><span className="h-2 w-2 rounded-full bg-secondary" />Untuk daycare, PAUD, dan TK</div>
-          <h1 className="max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight text-gray-950 sm:text-5xl lg:text-[3.5rem]">Administrasi daycare lebih rapi. <span className="text-primary">Orang tua lebih dekat</span> dengan perkembangan anak.</h1>
+          <h1 className="max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight text-gray-950 sm:text-5xl lg:text-[3.5rem]">Lebih mudah mencatat, <span className="text-primary">lebih dekat dengan keseharian anak.</span></h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-gray-600 sm:text-lg">Kelola laporan harian, portofolio kegiatan, dan akses orang tua dalam satu portal yang mudah dipakai oleh tim sekolah.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/demo" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Lihat Demo CDPS <span aria-hidden="true" className="ml-2">→</span></Link>
