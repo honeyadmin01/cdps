@@ -2,7 +2,7 @@
 
 ## Admin platform (`/admin`)
 
-Akses admin platform (pengelolaan akun pengguna lintas sekolah) diberikan lewat tabel `platform_admins`, terpisah dari operator billing (`billing_operators`). Terapkan migration `00013_platform_admin.sql` terlebih dahulu.
+Akses admin platform (pengelolaan akun pengguna lintas sekolah) diberikan lewat tabel `platform_admins`, terpisah dari operator billing (`billing_operators`). Terapkan migration `00013_platform_admin.sql` dan `00014_admin_website_access.sql` terlebih dahulu.
 
 Tambahkan admin platform pertama (bootstrap) melalui SQL Editor Supabase:
 
@@ -13,6 +13,16 @@ on conflict (user_id) do nothing;
 ```
 
 Periksa email/UUID tujuan sebelum menjalankan perintah. Setelah admin pertama tersedia, penambahan dan pencabutan admin platform maupun operator billing dilakukan lewat halaman `/admin/akses` (dengan proteksi admin platform terakhir). Pencabutan akses tidak menghapus akun.
+
+Untuk akun khusus admin website yang tidak terikat sekolah, setelah akun dibuat di Authentication dan ditambahkan ke `platform_admins`, set role profilnya agar berbeda dari admin sekolah:
+
+```sql
+update public.profiles
+set role = 'admin_website'
+where id = (select id from auth.users where lower(email) = lower('admin-website@lumizo.my.id'));
+```
+
+Jangan mengubah role akun admin sekolah yang sudah ada; akses `/admin` tetap ditentukan oleh keanggotaan di `platform_admins`, bukan oleh `profiles.role`.
 
 Fitur admin yang memanggil Supabase Auth Admin API (reset password/cabut sesi) membutuhkan variabel server-only `SUPABASE_SERVICE_ROLE_KEY` di environment Vercel. Jangan pernah memakai prefix `NEXT_PUBLIC_` atau meng-commit nilainya.
 

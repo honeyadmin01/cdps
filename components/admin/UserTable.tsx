@@ -11,11 +11,13 @@ import type { AdminUser } from "./types";
 
 function RoleBadge({ role }: { role: string }) {
   const tone =
-    role === "admin"
-      ? "bg-primary-pale text-primary"
-      : role === "guru"
-        ? "bg-blue-50 text-blue-700"
-        : "bg-amber-50 text-amber-700";
+    role === "admin_website"
+      ? "bg-teal-50 text-teal-700"
+      : role === "admin"
+        ? "bg-primary-pale text-primary"
+        : role === "guru"
+          ? "bg-blue-50 text-blue-700"
+          : "bg-amber-50 text-amber-700";
   return (
     <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${tone}`}>
       {roleLabel(role)}

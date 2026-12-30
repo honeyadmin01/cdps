@@ -81,6 +81,7 @@ export default function UserFilters({
           <option value="admin">Admin sekolah</option>
           <option value="guru">Guru</option>
           <option value="orang_tua">Orang tua</option>
+          <option value="admin_website">Admin website</option>
         </select>
 
         <select

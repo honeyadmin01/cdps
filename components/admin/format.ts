@@ -2,6 +2,7 @@ export const ROLE_LABELS: Record<string, string> = {
   admin: "Admin sekolah",
   guru: "Guru",
   orang_tua: "Orang tua",
+  admin_website: "Admin website",
 };
 
 export const SUBSCRIPTION_TIER_LABELS: Record<string, string> = {

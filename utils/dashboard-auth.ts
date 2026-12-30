@@ -27,6 +27,7 @@ export async function getDashboardAuth() {
 
   const row = data as ProfileRow | null;
   if (row && (!row.is_active || row.role === "orang_tua")) redirect("/login?error=Akses+dashboard+dibatasi");
+  if (row && row.role === "admin_website") redirect("/admin");
   if (!row || !row.school_id) redirect("/onboarding");
 
   const school = row.schools;

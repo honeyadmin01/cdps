@@ -91,6 +91,7 @@ Buat tabel terpisah `platform_admins` (pola sama seperti `billing_operators`), b
 - `user_role` dipakai untuk logika sekolah (admin sekolah, guru, orang tua) dan RLS yang sudah ada.
 - Admin platform adalah petugas internal CDPS/Lumizo, bisa saja tidak terikat sekolah.
 - Pemisahan menjaga perubahan akses internal tidak mengganggu policy sekolah.
+- Akun khusus admin website tanpa sekolah memakai role profil `admin_website` (migration `00014`) agar berbeda dari admin sekolah; akses `/admin` tetap ditentukan oleh `platform_admins`.
 
 Catatan: `billing_operators` yang sudah ada adalah **operator internal CDPS** yang memverifikasi pengajuan pembayaran Pro di `/pengelola/langganan`, bukan pengelola sekolah. Pengelola sekolah hanya mengajukan paket dari dashboard sekolah. Sesuai keputusan, akses operator billing dan admin platform (`/admin`) **dipisah** dan diberikan lewat tabel masing-masing.
 

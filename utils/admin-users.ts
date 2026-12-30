@@ -69,7 +69,7 @@ export async function enforceAdminRateLimit(
   );
 }
 
-export const USER_ROLES = ["admin", "guru", "orang_tua"] as const;
+export const USER_ROLES = ["admin", "guru", "orang_tua", "admin_website"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const SUBSCRIPTION_STATUSES = ["trial", "active", "expired", "cancelled"] as const;

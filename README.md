@@ -39,7 +39,7 @@ Dikelola oleh **Lumizo** — produksi: `https://cdps.lumizo.my.id`.
 
 2. Salin env var yang dibutuhkan ke `.env.local` (lihat tabel di bawah). File `.env*` tidak di-commit.
 
-3. Jalankan migration Supabase secara berurutan dari `supabase/migrations/00001_schema.sql` sampai `00013_platform_admin.sql` (lewat Supabase CLI `supabase db push` atau SQL Editor).
+3. Jalankan migration Supabase secara berurutan dari `supabase/migrations/00001_schema.sql` sampai `00014_admin_website_access.sql` (lewat Supabase CLI `supabase db push` atau SQL Editor).
 
 4. (Opsional) Siapkan endpoint upload/media cPanel dan isi `CDPS_CPANEL_UPLOAD_*`. Panduan lengkap ada di [`cpanel/README.md`](cpanel/README.md).
 
@@ -137,7 +137,7 @@ components/
   ui/                komponen UI bersama (Modal, Avatar, StatBox, dll.)
 lib/                 data blog
 utils/               auth helper, rate limiter, pagination, API error, cPanel media
-supabase/migrations/ migration SQL (00001–00013)
+supabase/migrations/ migration SQL (00001–00014)
 cpanel/              endpoint PHP upload/media foto portofolio
 docs/                dokumentasi operasional & arsip
 proxy.ts             proxy Next 16 pengganti middleware
