@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
 import { hasFeature } from "@/utils/subscription";
+import { paginationHeaders, parsePagination } from "@/utils/pagination";
 
 export async function GET(req: Request) {
   const auth = await getDashboardAuth();
@@ -14,10 +15,11 @@ export async function GET(req: Request) {
   const siswa_id = searchParams.get("siswa_id");
   const tahun = searchParams.get("tahun");
   const triwulan = searchParams.get("triwulan");
+  const { page, perPage, from, to } = parsePagination(searchParams);
 
   let query = auth.supabase
     .from("quarterly_reports")
-    .select("*, students(nama, nis)")
+    .select("*, students(nama, nis)", { count: "exact" })
     .eq("school_id", auth.schoolId)
     .order("tahun", { ascending: false })
     .order("triwulan", { ascending: false });
@@ -26,10 +28,10 @@ export async function GET(req: Request) {
   if (tahun) query = query.eq("tahun", parseInt(tahun));
   if (triwulan) query = query.eq("triwulan", parseInt(triwulan));
 
-  const { data, error } = await query;
+  const { data, count, error } = await query.range(from, to);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json(data);
+  return NextResponse.json(data ?? [], { headers: paginationHeaders(count ?? data?.length ?? 0, page, perPage) });
 }
 
 export async function POST(req: Request) {

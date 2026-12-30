@@ -1,6 +1,7 @@
 import { writableFields, siswaFields } from "@/utils/school-input";
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
+import { apiErrorResponse } from "@/utils/api-error";
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -21,7 +22,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const { error } = await supabase.from("students").update(writableFields(body, siswaFields)).eq("id", id).eq("school_id", schoolId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -42,5 +43,5 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     const { error } = await supabase.from("students").delete().eq("id", id).eq("school_id", schoolId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }

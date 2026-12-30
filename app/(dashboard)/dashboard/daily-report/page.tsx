@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Search, CalendarDays, Plus, X, Loader2 } from "lucide-react";
+import { Search, CalendarDays, Plus, Loader2 } from "lucide-react";
+import Modal from "@/components/ui/Modal";
+import Avatar from "@/components/ui/Avatar";
+import { inputClass } from "@/components/ui/styles";
 
 const MOOD_OPTIONS = [
   { value: "senang", emoji: "😊", label: "Senang" },
@@ -27,7 +30,7 @@ function DailyReportSection() {
   const load = useCallback(async () => {
     const params = new URLSearchParams();
     if (selectedSiswa) params.set("siswa_id", selectedSiswa);
-    const [d, s] = await Promise.all([fetch(`/api/laporan?${params}`).then(r => r.json()), fetch("/api/siswa").then(r => r.json())]);
+    const [d, s] = await Promise.all([fetch(`/api/laporan?${params}`).then(r => r.json()), fetch("/api/siswa?per_page=200").then(r => r.json())]);
     setData(d); setSiswaList(s);
   }, [selectedSiswa]);
 
@@ -128,73 +131,73 @@ function DailyReportSection() {
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
         <div className="grid sm:grid-cols-2 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Siswa</label>
-            <select required value={form.student_id} onChange={e => setForm((p: any) => ({ ...p, student_id: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <select required value={form.student_id} onChange={e => setForm((p: any) => ({ ...p, student_id: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}>
               <option value="">– Pilih Siswa –</option>{siswaList.map((s: any) => <option key={s.id} value={s.id}>{s.nama}</option>)}
             </select>
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tanggal</label>
-            <input type="date" required value={form.tanggal} onChange={e => setForm((p: any) => ({ ...p, tanggal: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input type="date" required value={form.tanggal} onChange={e => setForm((p: any) => ({ ...p, tanggal: e.target.value }))} className={inputClass} />
           </div>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Sesi</label>
-            <select value={form.sesi} onChange={e => setForm((p: any) => ({ ...p, sesi: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <select value={form.sesi} onChange={e => setForm((p: any) => ({ ...p, sesi: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}>
               {SESI.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Kehadiran</label>
-            <select value={form.kehadiran} onChange={e => setForm((p: any) => ({ ...p, kehadiran: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <select value={form.kehadiran} onChange={e => setForm((p: any) => ({ ...p, kehadiran: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}>
               <option value="Hadir">Hadir</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option>
             </select>
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Mood</label>
-            <select value={form.mood_datang} onChange={e => setForm((p: any) => ({ ...p, mood_datang: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <select value={form.mood_datang} onChange={e => setForm((p: any) => ({ ...p, mood_datang: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}>
               {MOOD_OPTIONS.map(m => <option key={m.value} value={m.value}>{m.emoji} {m.label}</option>)}
             </select>
           </div>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Suhu Tubuh</label>
-            <input type="number" step="0.1" value={form.suhu_tubuh} onChange={e => setForm((p: any) => ({ ...p, suhu_tubuh: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input type="number" step="0.1" value={form.suhu_tubuh} onChange={e => setForm((p: any) => ({ ...p, suhu_tubuh: e.target.value }))} className={inputClass} />
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Kondisi Kesehatan</label>
-            <input value={form.kondisi_kesehatan} onChange={e => setForm((p: any) => ({ ...p, kondisi_kesehatan: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input value={form.kondisi_kesehatan} onChange={e => setForm((p: any) => ({ ...p, kondisi_kesehatan: e.target.value }))} className={inputClass} />
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Bak (kali)</label>
-            <input type="number" value={form.bak_kali} onChange={e => setForm((p: any) => ({ ...p, bak_kali: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input type="number" value={form.bak_kali} onChange={e => setForm((p: any) => ({ ...p, bak_kali: e.target.value }))} className={inputClass} />
           </div>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">BAB</label>
-            <select value={form.bab} onChange={e => setForm((p: any) => ({ ...p, bab: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <select value={form.bab} onChange={e => setForm((p: any) => ({ ...p, bab: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}>
               <option value="Normal">Normal</option><option value="Keras">Keras</option><option value="Encer">Encer</option><option value="–">–</option>
             </select>
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tidur Siang</label>
-            <select value={form.tidur_siang} onChange={e => setForm((p: any) => ({ ...p, tidur_siang: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+            <select value={form.tidur_siang} onChange={e => setForm((p: any) => ({ ...p, tidur_siang: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}>
               <option value="Tidur">Tidur</option><option value="Tidak tidur">Tidak tidur</option>
             </select>
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Durasi Tidur</label>
-            <input value={form.durasi_tidur} onChange={e => setForm((p: any) => ({ ...p, durasi_tidur: e.target.value }))} placeholder="1 jam" className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input value={form.durasi_tidur} onChange={e => setForm((p: any) => ({ ...p, durasi_tidur: e.target.value }))} placeholder="1 jam" className={inputClass} />
           </div>
         </div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">Sarapan</label>
-          <input value={form.sarapan} onChange={e => setForm((p: any) => ({ ...p, sarapan: e.target.value }))} placeholder="Nasi goreng, susu, dll" className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+          <input value={form.sarapan} onChange={e => setForm((p: any) => ({ ...p, sarapan: e.target.value }))} placeholder="Nasi goreng, susu, dll" className={inputClass} />
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Snack Pagi</label>
-            <input value={form.snack_pagi} onChange={e => setForm((p: any) => ({ ...p, snack_pagi: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input value={form.snack_pagi} onChange={e => setForm((p: any) => ({ ...p, snack_pagi: e.target.value }))} className={inputClass} />
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Makan Siang</label>
-            <input value={form.makan_siang} onChange={e => setForm((p: any) => ({ ...p, makan_siang: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input value={form.makan_siang} onChange={e => setForm((p: any) => ({ ...p, makan_siang: e.target.value }))} className={inputClass} />
           </div>
           <div><label className="block text-sm font-semibold text-gray-700 mb-1">Snack Sore</label>
-            <input value={form.snack_sore} onChange={e => setForm((p: any) => ({ ...p, snack_sore: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+            <input value={form.snack_sore} onChange={e => setForm((p: any) => ({ ...p, snack_sore: e.target.value }))} className={inputClass} />
           </div>
         </div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">Minum (gelas)</label>
-          <input type="number" value={form.minum_gelas} onChange={e => setForm((p: any) => ({ ...p, minum_gelas: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+          <input type="number" value={form.minum_gelas} onChange={e => setForm((p: any) => ({ ...p, minum_gelas: e.target.value }))} className={inputClass} />
         </div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">Ibadah</label>
           <div className="flex flex-wrap gap-2">
@@ -204,10 +207,10 @@ function DailyReportSection() {
           </div>
         </div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">Observasi Guru</label>
-          <textarea rows={3} value={form.observasi_guru} onChange={e => setForm((p: any) => ({ ...p, observasi_guru: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none" />
+          <textarea rows={3} value={form.observasi_guru} onChange={e => setForm((p: any) => ({ ...p, observasi_guru: e.target.value }))} className={`${inputClass} resize-none`} />
         </div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">Catatan Orang Tua</label>
-          <textarea rows={2} value={form.catatan_ortu} onChange={e => setForm((p: any) => ({ ...p, catatan_ortu: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none" />
+          <textarea rows={2} value={form.catatan_ortu} onChange={e => setForm((p: any) => ({ ...p, catatan_ortu: e.target.value }))} className={`${inputClass} resize-none`} />
         </div>
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={() => { setModal(false); resetForm(); }} className="text-sm font-semibold text-gray-500 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition-all">Batal</button>
@@ -231,7 +234,7 @@ function RiwayatSection() {
     if (tanggalAwal) params.set("from", tanggalAwal);
     if (tanggalAkhir) params.set("to", tanggalAkhir);
     params.set("limit", "100");
-    const [d, s] = await Promise.all([fetch(`/api/laporan?${params}`).then(r => r.json()), fetch("/api/siswa").then(r => r.json())]);
+    const [d, s] = await Promise.all([fetch(`/api/laporan?${params}`).then(r => r.json()), fetch("/api/siswa?per_page=200").then(r => r.json())]);
     setData(d); setSiswaList(s);
   }, [siswa, tanggalAwal, tanggalAkhir]);
 
@@ -291,24 +294,6 @@ function RiwayatSection() {
             </div>
           ))}
         </div>}
-  </div>;
-}
-
-function Avatar({ name, size = "sm" }: { name: string; size?: "xs" | "sm" | "md" }) {
-  const initials = name.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
-  const sizeClass = size === "xs" ? "w-7 h-7 text-[10px]" : size === "md" ? "w-10 h-10 text-sm" : "w-8 h-8 text-xs";
-  return <div className={`${sizeClass} rounded-full bg-gradient-to-br from-primary to-primary-light flex items-center justify-center text-white font-bold flex-shrink-0`}>{initials}</div>;
-}
-
-function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
-  return <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4" onClick={onClose}>
-    <div className="bg-white rounded-2xl w-full max-w-xl shadow-xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-      <div className="flex items-center justify-between p-5 sm:p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
-        <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1"><X size={20} /></button>
-      </div>
-      <div className="p-5 sm:p-6">{children}</div>
-    </div>
   </div>;
 }
 

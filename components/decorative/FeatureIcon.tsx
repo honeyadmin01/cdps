@@ -50,30 +50,6 @@ function WhatsappIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-export default function FeatureIcon({
-  name,
-  className = "",
-  size = 28,
-}: {
-  name: string;
-  className?: string;
-  size?: number;
-}) {
-  if (name === "whatsapp") {
-    return (
-      <div className={`inline-flex items-center justify-center rounded-2xl ${className}`}>
-        <WhatsappIcon size={size} />
-      </div>
-    );
-  }
-  const LucideIcon = ICONS[name] || FileText;
-  return (
-    <div className={`inline-flex items-center justify-center rounded-2xl ${className}`}>
-      <LucideIcon size={size} />
-    </div>
-  );
-}
-
 export function Icon({
   name,
   className = "",

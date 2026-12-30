@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { BarChart3, FileText, Download, RefreshCw, Lock } from "lucide-react";
+import StatBox from "@/components/ui/StatBox";
 
 
 interface Student { id: string; nama: string; nis: string | null; }
@@ -39,8 +40,8 @@ export default function LaporanTriwulanPage() {
     setLoading(true);
 
     const [studentsRes, reportsRes] = await Promise.all([
-      fetch("/api/siswa"),
-      fetch("/api/laporan-triwulan"),
+      fetch("/api/siswa?per_page=200"),
+      fetch("/api/laporan-triwulan?per_page=200"),
     ]);
 
     if (studentsRes.ok) setStudents(await studentsRes.json());
@@ -172,25 +173,16 @@ export default function LaporanTriwulanPage() {
 
               {report.aspek_data && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <StatBox label="Total Hari" value={report.aspek_data.total_hari ?? 0} />
-                  <StatBox label="Hadir" value={report.aspek_data.hari_hadir ?? 0} />
-                  <StatBox label="Kehadiran" value={`${report.aspek_data.persentase_kehadiran ?? 0}%`} />
-                  <StatBox label="Tidak Hadir" value={report.aspek_data.hari_tidak_hadir ?? 0} />
+                  <StatBox label="Total Hari" value={report.aspek_data.total_hari ?? 0} variant="compact" />
+                  <StatBox label="Hadir" value={report.aspek_data.hari_hadir ?? 0} variant="compact" />
+                  <StatBox label="Kehadiran" value={`${report.aspek_data.persentase_kehadiran ?? 0}%`} variant="compact" />
+                  <StatBox label="Tidak Hadir" value={report.aspek_data.hari_tidak_hadir ?? 0} variant="compact" />
                 </div>
               )}
             </div>
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-function StatBox({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="bg-gray-50 rounded-lg p-3 text-center">
-      <div className="text-lg font-bold text-gray-900">{value}</div>
-      <div className="text-xs text-gray-500">{label}</div>
     </div>
   );
 }

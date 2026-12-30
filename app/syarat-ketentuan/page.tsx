@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan",
   description: "Syarat dan ketentuan penggunaan platform CDPS oleh Lumizo.",
+  alternates: { canonical: "/syarat-ketentuan" },
 };
 
 export default function SyaratKetentuanPage() {

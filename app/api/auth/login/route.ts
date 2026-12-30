@@ -1,10 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
-import { checkRateLimit } from "@/utils/rate-limit";
-
-function getClientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-}
+import { checkRateLimit, getClientIp, retryAfterSeconds } from "@/utils/rate-limit";
 
 function safeNext(value: string | null, origin: string) {
   if (!value) return "/dashboard";
@@ -26,8 +22,12 @@ function loginError(req: Request, error: string, next: string) {
 }
 
 export async function POST(req: Request) {
-  const { allowed, retryAfterMs } = checkRateLimit(`login:${getClientIp(req)}`);
-  if (!allowed) return NextResponse.redirect(new URL(`/login?error=Terlalu+banyak+percobaan.+Coba+lagi+dalam+${Math.ceil(retryAfterMs / 1000)}+detik.`, req.url), { status: 303 });
+  const { allowed, retryAfterMs } = await checkRateLimit(`login:${getClientIp(req)}`);
+  if (!allowed) {
+    const response = NextResponse.redirect(new URL(`/login?error=Terlalu+banyak+percobaan.+Coba+lagi+dalam+${retryAfterSeconds(retryAfterMs)}+detik.`, req.url), { status: 303 });
+    response.headers.set("Retry-After", String(retryAfterSeconds(retryAfterMs)));
+    return response;
+  }
 
   let next = "/dashboard";
   try {

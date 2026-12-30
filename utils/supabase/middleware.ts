@@ -25,7 +25,11 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  // Middleware only refreshes the auth cookie — it never authorizes anything
+  // (authorization happens in getDashboardAuth/layout). getSession() reads the
+  // JWT locally and only hits GoTrue when the token actually needs a refresh;
+  // getUser() would add a remote round-trip on every single request.
+  await supabase.auth.getSession();
 
   return supabaseResponse;
 }

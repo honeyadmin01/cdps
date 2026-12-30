@@ -22,10 +22,12 @@ function initGA() {
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
+  const [consented, setConsented] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "accepted") {
+      setConsented(true);
       initGA();
     } else if (!stored) {
       setVisible(true);
@@ -34,6 +36,7 @@ export default function CookieConsent() {
 
   const accept = () => {
     localStorage.setItem(STORAGE_KEY, "accepted");
+    setConsented(true);
     setVisible(false);
     initGA();
   };
@@ -45,7 +48,7 @@ export default function CookieConsent() {
 
   return (
     <>
-      {visible && GA_ID && (
+      {consented && GA_ID && (
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
           strategy="lazyOnload"

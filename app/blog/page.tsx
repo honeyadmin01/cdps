@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Blog - Informasi Tumbuh Kembang Anak PAUD & TK",
   description:
     "Baca artikel seputar tips parenting, edukasi anak usia dini, daily report, portofolio digital, dan informasi bermanfaat lainnya dari CDPS.",
+  alternates: { canonical: "/blog" },
   openGraph: {
     title: "Blog - Informasi Tumbuh Kembang Anak PAUD & TK",
     description:

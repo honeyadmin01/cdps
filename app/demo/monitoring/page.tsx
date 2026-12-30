@@ -135,7 +135,7 @@ function AbsensiSection() {
                 </div>
                 {TEACHERS.filter((t) => t.status === "hadir").map((t, i) => {
                   const angle = (i / TEACHERS.filter((x) => x.status === "hadir").length) * 360;
-                  const dist = 70 + Math.random() * 20;
+                  const dist = 70 + ((i * 7) % 20);
                   const rad = (angle * Math.PI) / 180;
                   return (
                     <div

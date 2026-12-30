@@ -2,22 +2,24 @@ import { writableFields, portofolioFields } from "@/utils/school-input";
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
 import { signedCpanelMediaUrl } from "@/utils/cpanel-media";
+import { apiErrorResponse } from "@/utils/api-error";
+import { paginationHeaders, parsePagination } from "@/utils/pagination";
 
 export async function GET(req: Request) {
   try {
     const { supabase, schoolId } = await getDashboardAuth();
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("siswa_id");
-    const from = searchParams.get("from");
-    const to = searchParams.get("to");
-    const limit = parseInt(searchParams.get("limit") || "50");
+    const dateFrom = searchParams.get("from");
+    const dateTo = searchParams.get("to");
+    const { page, perPage, from, to } = parsePagination(searchParams);
 
-    let query = supabase.from("portfolios").select("*, students!inner(nama, nis)").eq("school_id", schoolId).order("tanggal", { ascending: false }).limit(limit);
+    let query = supabase.from("portfolios").select("*, students!inner(nama, nis)", { count: "exact" }).eq("school_id", schoolId).order("tanggal", { ascending: false }).range(from, to);
     if (studentId) query = query.eq("student_id", studentId);
-    if (from) query = query.gte("tanggal", from);
-    if (to) query = query.lte("tanggal", to);
+    if (dateFrom) query = query.gte("tanggal", dateFrom);
+    if (dateTo) query = query.lte("tanggal", dateTo);
 
-    const { data, error } = await query;
+    const { data, count, error } = await query;
     if (error) return NextResponse.json({ error: "Gagal memuat portofolio." }, { status: 500 });
     const portfolios = await Promise.all((data ?? []).map(async (item) => {
       const media = await Promise.all((Array.isArray(item.media_urls) ? item.media_urls : []).map(async (entry: unknown) => {
@@ -31,8 +33,8 @@ export async function GET(req: Request) {
       }));
       return { ...item, media_urls: media.filter(Boolean) };
     }));
-    return NextResponse.json(portfolios);
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+    return NextResponse.json(portfolios, { headers: paginationHeaders(count ?? data?.length ?? 0, page, perPage) });
+  } catch (error) { return apiErrorResponse(error); }
 }
 
 export async function POST(req: Request) {
@@ -48,5 +50,5 @@ export async function POST(req: Request) {
     }).select().single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json(data);
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }

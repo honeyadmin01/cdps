@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
+import { apiErrorResponse } from "@/utils/api-error";
 
 export async function GET() {
   try {
@@ -8,7 +9,7 @@ export async function GET() {
       .eq("school_id", schoolId).eq("role", "guru").order("nama");
     if (error) return NextResponse.json({ error: "Gagal memuat data guru." }, { status: 500 });
     return NextResponse.json(data ?? []);
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }
 
 export async function POST(req: Request) {
@@ -29,5 +30,5 @@ export async function POST(req: Request) {
     const url = new URL("/guru/daftar", req.url);
     url.searchParams.set("token", invitation.invite_token);
     return NextResponse.json({ id: invitation.invitation_id, url: url.toString() });
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }

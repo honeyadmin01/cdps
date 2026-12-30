@@ -27,12 +27,27 @@ export const CAPAIAN_OPTIONS = [
   { value: "BB", label: "Belum Berkembang (BB)" },
 ];
 
+// PRNG deterministik (mulberry32) agar data demo identik di server & klien
+// (Math.random di module scope menyebabkan hydration mismatch).
+function createSeededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const rand = createSeededRandom(20260727);
+
 function randomMood() {
-  return MOOD_OPTIONS[Math.floor(Math.random() * MOOD_OPTIONS.length)].value;
+  return MOOD_OPTIONS[Math.floor(rand() * MOOD_OPTIONS.length)].value;
 }
 
 function randomSiswa() {
-  return DEMO_STUDENTS[Math.floor(Math.random() * DEMO_STUDENTS.length)];
+  return DEMO_STUDENTS[Math.floor(rand() * DEMO_STUDENTS.length)];
 }
 
 const dates = [
@@ -48,21 +63,21 @@ export const DEMO_DAILY_REPORTS = dates.map((date, i) => {
     id: `dr${i}`,
     siswa,
     tanggal: date,
-    sesi: ["Pagi", "Siang", "Full Day"][Math.floor(Math.random() * 3)] as "Pagi" | "Siang" | "Full Day",
-    kehadiran: ["Hadir", "Hadir", "Hadir", "Izin"][Math.floor(Math.random() * 4)] as "Hadir" | "Izin" | "Sakit",
+    sesi: ["Pagi", "Siang", "Full Day"][Math.floor(rand() * 3)] as "Pagi" | "Siang" | "Full Day",
+    kehadiran: ["Hadir", "Hadir", "Hadir", "Izin"][Math.floor(rand() * 4)] as "Hadir" | "Izin" | "Sakit",
     mood_datang: moodDatang,
     mood_pulang: moodPulang,
-    kondisi_kesehatan: ["Sehat", "Sehat", "Sehat", "Batuk ringan"][Math.floor(Math.random() * 4)],
-    suhu_tubuh: `${(36 + Math.random()).toFixed(1)}`,
-    sarapan: ["Nasi goreng", "Bubur ayam", "Roti + susu", "–"][Math.floor(Math.random() * 4)],
-    snack_pagi: ["Pisang", "Biskuit", "Yogurt", "–"][Math.floor(Math.random() * 4)],
-    makan_siang: ["Nasi + ayam + sayur", "Nasi + ikan + tempe", "Sop + nasi"][Math.floor(Math.random() * 3)],
-    snack_sore: ["Puding", "Buah potong", "Susu + crackers"][Math.floor(Math.random() * 3)],
-    minum_gelas: 2 + Math.floor(Math.random() * 4),
-    tidur_siang: ["Tidur", "Tidak tidur", "Tidur"][Math.floor(Math.random() * 3)],
-    durasi_tidur: `${1 + Math.floor(Math.random() * 2)} jam`,
-    bak_kali: 3 + Math.floor(Math.random() * 4),
-    bab: ["Normal", "Normal", "Normal", "–"][Math.floor(Math.random() * 4)],
+    kondisi_kesehatan: ["Sehat", "Sehat", "Sehat", "Batuk ringan"][Math.floor(rand() * 4)],
+    suhu_tubuh: `${(36 + rand()).toFixed(1)}`,
+    sarapan: ["Nasi goreng", "Bubur ayam", "Roti + susu", "–"][Math.floor(rand() * 4)],
+    snack_pagi: ["Pisang", "Biskuit", "Yogurt", "–"][Math.floor(rand() * 4)],
+    makan_siang: ["Nasi + ayam + sayur", "Nasi + ikan + tempe", "Sop + nasi"][Math.floor(rand() * 3)],
+    snack_sore: ["Puding", "Buah potong", "Susu + crackers"][Math.floor(rand() * 3)],
+    minum_gelas: 2 + Math.floor(rand() * 4),
+    tidur_siang: ["Tidur", "Tidak tidur", "Tidur"][Math.floor(rand() * 3)],
+    durasi_tidur: `${1 + Math.floor(rand() * 2)} jam`,
+    bak_kali: 3 + Math.floor(rand() * 4),
+    bab: ["Normal", "Normal", "Normal", "–"][Math.floor(rand() * 4)],
     ibadah_checklist: ["Doa sebelum makan", "Doa sebelum tidur", "Mengaji", "Salam", "Cuci tangan"],
     observasi_guru: [
       "Anak sangat antusias mengikuti kegiatan hari ini. Aktif bertanya dan bermain dengan teman-teman.",

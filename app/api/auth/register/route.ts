@@ -1,16 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { checkRateLimit } from "@/utils/rate-limit";
-
-function getClientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-}
+import { checkRateLimit, getClientIp, retryAfterSeconds } from "@/utils/rate-limit";
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  const { allowed } = checkRateLimit(`register:${ip}`);
+  const { allowed, retryAfterMs } = await checkRateLimit(`register:${ip}`);
   if (!allowed) {
-    return NextResponse.json({ error: "Terlalu banyak percobaan. Coba lagi dalam beberapa menit." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan. Coba lagi dalam beberapa menit." },
+      { status: 429, headers: { "Retry-After": String(retryAfterSeconds(retryAfterMs)) } },
+    );
   }
 
   try {

@@ -1,10 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { checkRateLimit } from "@/utils/rate-limit";
+import { checkRateLimit, getClientIp, retryAfterSeconds } from "@/utils/rate-limit";
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!checkRateLimit(`teacher-register:${ip}`).allowed) return NextResponse.json({ error: "Terlalu banyak percobaan. Coba lagi nanti." }, { status: 429 });
+  const ip = getClientIp(req);
+  const { allowed, retryAfterMs } = await checkRateLimit(`teacher-register:${ip}`);
+  if (!allowed) {
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan. Coba lagi nanti." },
+      { status: 429, headers: { "Retry-After": String(retryAfterSeconds(retryAfterMs)) } },
+    );
+  }
   try {
     const body = await req.json();
     if (typeof body.nama !== "string" || !body.nama.trim() || typeof body.email !== "string"

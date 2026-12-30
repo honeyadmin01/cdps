@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
+import { checkRateLimit, retryAfterSeconds } from "@/utils/rate-limit";
 
 const STUDENT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MEDIA_PATH = /^\d{4}-\d{2}-\d{2}\/([0-9a-f-]{36})\/([0-9a-f-]{36})\.jpg$/i;
@@ -16,6 +17,14 @@ export async function POST(request: Request) {
   if (!["admin", "guru"].includes(auth.profile.role)) return NextResponse.json({ error: "Hanya admin atau guru yang dapat mengunggah foto." }, { status: 403 });
   const config = cpanelConfig();
   if (!config) return NextResponse.json({ error: "Upload cPanel belum dikonfigurasi di Vercel." }, { status: 503 });
+
+  const { allowed, retryAfterMs } = await checkRateLimit(`portfolio-upload:${auth.user.id}`, { windowMs: 10 * 60_000, max: 20 });
+  if (!allowed) {
+    return NextResponse.json(
+      { error: "Terlalu banyak unggahan. Coba lagi beberapa saat lagi." },
+      { status: 429, headers: { "Retry-After": String(retryAfterSeconds(retryAfterMs)) } },
+    );
+  }
 
   const incoming = await request.formData();
   const studentId = String(incoming.get("student_id") ?? "");

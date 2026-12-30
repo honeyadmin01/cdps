@@ -1,5 +1,7 @@
 # CDPS Landing Page + Demo Dashboard — Plan Implementasi
 
+> **Arsip (basi):** Dokumen ini adalah rencana awal dan tidak mencerminkan kondisi proyek saat ini. Lihat [`../../README.md`](../../README.md) untuk dokumentasi terkini.
+
 ## Ringkasan
 
 Buat project **Next.js baru** di `D:\cdps-landing\` untuk landing page Lumizo/CDPS dan demo dashboard.

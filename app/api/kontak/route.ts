@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
-import { checkRateLimit } from "@/utils/rate-limit";
+import { checkRateLimit, getClientIp, retryAfterSeconds } from "@/utils/rate-limit";
 
 const WA_NUMBER = "6289656059612";
 
-function getClientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-}
-
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  const { allowed } = checkRateLimit(`kontak:${ip}`);
+  const { allowed, retryAfterMs } = await checkRateLimit(`kontak:${ip}`);
   if (!allowed) {
-    return NextResponse.json({ error: "Terlalu banyak percobaan. Coba lagi dalam beberapa menit." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan. Coba lagi dalam beberapa menit." },
+      { status: 429, headers: { "Retry-After": String(retryAfterSeconds(retryAfterMs)) } },
+    );
   }
 
   try {

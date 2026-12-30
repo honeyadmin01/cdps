@@ -91,9 +91,6 @@ export const metadata: Metadata = {
     creator: "@lumizo",
     site: "@lumizo",
   },
-  alternates: {
-    canonical: baseUrl,
-  },
   other: {
     "theme-color": "#6741D9",
     "apple-mobile-web-app-capable": "yes",

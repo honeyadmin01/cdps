@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Search, Plus, X, Loader2, Users, UserCheck, Calendar, Settings, Pencil, Trash2 } from "lucide-react";
+import { Search, Plus, Loader2, Users, UserCheck, Calendar, Settings, Pencil, Trash2 } from "lucide-react";
+import Modal from "@/components/ui/Modal";
+import Avatar from "@/components/ui/Avatar";
+import StatBox from "@/components/ui/StatBox";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { inputClass } from "@/components/ui/styles";
 
 type Siswa = { id: string; nama: string; nis: string; class_id?: string | null; kelas?: string; ortu_nama: string; ortu_wa: string; status: string; classes?: { nama: string } | null; tempat_lahir: string; tanggal_lahir: string };
 type Kelas = { id: string; nama: string; usia: string; wali_id: string; status: string };
@@ -22,7 +27,7 @@ function SiswaTab() {
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    const [s, k] = await Promise.all([fetch("/api/siswa").then(r => r.json()), fetch("/api/kelas").then(r => r.json())]);
+    const [s, k] = await Promise.all([fetch("/api/siswa?per_page=200").then(r => r.json()), fetch("/api/kelas").then(r => r.json())]);
     setData(s); setKelasList(k);
   }, []);
 
@@ -135,18 +140,18 @@ function SiswaTab() {
 
     {modal.open && <Modal title={modal.edit ? "Edit Siswa" : "Tambah Siswa"} onClose={() => setModal({ open: false })}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap</label><input required value={form.nama} onChange={e => setForm(p => ({ ...p, nama: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
+        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap</label><input required value={form.nama} onChange={e => setForm(p => ({ ...p, nama: e.target.value }))} className={inputClass} /></div>
         <div className="grid sm:grid-cols-2 gap-4">
-          <div><label className="block text-sm font-semibold text-gray-700 mb-1">NIS</label><input value={form.nis} onChange={e => setForm(p => ({ ...p, nis: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
-          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Status</label><select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"><option value="Aktif">Aktif</option><option value="Alumni">Alumni</option></select></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">NIS</label><input value={form.nis} onChange={e => setForm(p => ({ ...p, nis: e.target.value }))} className={inputClass} /></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Status</label><select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}><option value="Aktif">Aktif</option><option value="Alumni">Alumni</option></select></div>
         </div>
         <div><label className="block text-sm font-semibold text-gray-700 mb-1">Kelas</label><select value={form.class_id} onChange={e => setForm(p => ({ ...p, class_id: e.target.value }))} className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"><option value="">Belum ditempatkan di kelas</option>{kelasList.map(k => <option key={k.id} value={k.id}>{k.nama}{k.usia ? ` · ${k.usia}` : ""}</option>)}</select>{kelasList.length === 0 && <p className="mt-1 text-xs text-gray-500">Buat kelas terlebih dahulu di tab Kelas.</p>}</div>
         <div className="grid sm:grid-cols-2 gap-4">
-          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tempat Lahir</label><input value={form.tempat_lahir} onChange={e => setForm(p => ({ ...p, tempat_lahir: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
-          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tanggal Lahir</label><input type="date" value={form.tanggal_lahir} onChange={e => setForm(p => ({ ...p, tanggal_lahir: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tempat Lahir</label><input value={form.tempat_lahir} onChange={e => setForm(p => ({ ...p, tempat_lahir: e.target.value }))} className={inputClass} /></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Tanggal Lahir</label><input type="date" value={form.tanggal_lahir} onChange={e => setForm(p => ({ ...p, tanggal_lahir: e.target.value }))} className={inputClass} /></div>
         </div>
-        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Nama Orang Tua</label><input value={form.ortu_nama} onChange={e => setForm(p => ({ ...p, ortu_nama: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
-        <div><label className="block text-sm font-semibold text-gray-700 mb-1">No. WhatsApp Orang Tua</label><input value={form.ortu_wa} onChange={e => setForm(p => ({ ...p, ortu_wa: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
+        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Nama Orang Tua</label><input value={form.ortu_nama} onChange={e => setForm(p => ({ ...p, ortu_nama: e.target.value }))} className={inputClass} /></div>
+        <div><label className="block text-sm font-semibold text-gray-700 mb-1">No. WhatsApp Orang Tua</label><input value={form.ortu_wa} onChange={e => setForm(p => ({ ...p, ortu_wa: e.target.value }))} className={inputClass} /></div>
         {studentError && <p role="alert" className="text-sm text-red-700">{studentError}</p>}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={() => setModal({ open: false })} className="text-sm font-semibold text-gray-500 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition-all">Batal</button>
@@ -166,7 +171,7 @@ function KelasTab() {
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    const [k, g, s] = await Promise.all([fetch("/api/kelas").then(r => r.json()), fetch("/api/guru").then(r => r.json()), fetch("/api/siswa").then(r => r.json())]);
+    const [k, g, s] = await Promise.all([fetch("/api/kelas").then(r => r.json()), fetch("/api/guru").then(r => r.json()), fetch("/api/siswa?per_page=200").then(r => r.json())]);
     setData(k);
     setGuruList(g);
     const map: Record<string, number> = {};
@@ -223,12 +228,12 @@ function KelasTab() {
 
     {modal.open && <Modal title={modal.edit ? "Edit Kelas" : "Tambah Kelas"} onClose={() => setModal({ open: false })}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Nama Kelas</label><input required value={form.nama} onChange={e => setForm(p => ({ ...p, nama: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
+        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Nama Kelas</label><input required value={form.nama} onChange={e => setForm(p => ({ ...p, nama: e.target.value }))} className={inputClass} /></div>
         <div className="grid sm:grid-cols-2 gap-4">
-          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Usia</label><input value={form.usia} onChange={e => setForm(p => ({ ...p, usia: e.target.value }))} placeholder="2-3 tahun" className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
-          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Status</label><select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Usia</label><input value={form.usia} onChange={e => setForm(p => ({ ...p, usia: e.target.value }))} placeholder="2-3 tahun" className={inputClass} /></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Status</label><select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
         </div>
-        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Wali Kelas</label><select value={form.wali_id} onChange={e => setForm(p => ({ ...p, wali_id: e.target.value }))} className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"><option value="">– Pilih Guru –</option>{guruList.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}</select></div>
+        <div><label className="block text-sm font-semibold text-gray-700 mb-1">Wali Kelas</label><select value={form.wali_id} onChange={e => setForm(p => ({ ...p, wali_id: e.target.value }))} className={`${inputClass} text-gray-600 bg-white`}><option value="">– Pilih Guru –</option>{guruList.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}</select></div>
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={() => setModal({ open: false })} className="text-sm font-semibold text-gray-500 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition-all">Batal</button>
           <button type="submit" disabled={saving} className="inline-flex items-center gap-2 bg-primary hover:bg-primary-light disabled:opacity-50 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition-all">{saving && <Loader2 size={16} className="animate-spin" />}Simpan</button>
@@ -310,32 +315,6 @@ function GuruTab() {
       <div className="flex justify-end gap-3 pt-1"><button type="button" onClick={() => setInviteOpen(false)} className="rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-500 hover:bg-gray-50">Tutup</button><button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving && <Loader2 size={16} className="animate-spin" />}Buat Undangan</button></div>
     </form></Modal>}
   </div>);
-}
-
-function StatBox({ value, label, className = "text-gray-900" }: { value: number | string; label: string; className?: string }) {
-  return <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm"><div className={`text-2xl font-bold ${className}`}>{value}</div><div className="text-xs text-gray-400 mt-1">{label}</div></div>;
-}
-
-function StatusBadge({ status, activeLabel, inactiveLabel }: { status: string; activeLabel: string; inactiveLabel: string }) {
-  const isActive = status === "Aktif";
-  return <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${isActive ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-500"}`}>{isActive ? activeLabel : inactiveLabel}</span>;
-}
-
-function Avatar({ name }: { name: string }) {
-  const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
-  return <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary-light flex items-center justify-center text-white font-bold text-xs flex-shrink-0">{initials}</div>;
-}
-
-function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
-  return <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4" onClick={onClose}>
-    <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-      <div className="flex items-center justify-between p-5 sm:p-6 border-b border-gray-100">
-        <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1"><X size={20} /></button>
-      </div>
-      <div className="p-5 sm:p-6">{children}</div>
-    </div>
-  </div>;
 }
 
 const TABS = [

@@ -1,13 +1,14 @@
 import { writableFields, kelasFields } from "@/utils/school-input";
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
+import { apiErrorResponse } from "@/utils/api-error";
 
 export async function GET() {
   try {
     const { supabase, schoolId } = await getDashboardAuth();
     const { data } = await supabase.from("classes").select("*").eq("school_id", schoolId).order("nama");
     return NextResponse.json(data ?? []);
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }
 
 export async function POST(req: Request) {
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     const { data, error } = await supabase.from("classes").insert({ school_id: schoolId, ...writableFields(body, kelasFields) }).select().single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json(data);
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }
 
 export async function PUT(req: Request) {
@@ -43,5 +44,5 @@ export async function PUT(req: Request) {
     const { error } = await supabase.from("classes").update(writableFields(body, kelasFields)).eq("id", id).eq("school_id", schoolId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }

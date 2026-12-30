@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description: "Kebijakan privasi CDPS — bagaimana kami mengumpulkan, menggunakan, dan melindungi data Anda sesuai UU PDP No. 27/2022.",
+  alternates: { canonical: "/kebijakan-privasi" },
 };
 
 export default function KebijakanPrivasiPage() {

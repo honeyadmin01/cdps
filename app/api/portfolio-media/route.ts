@@ -46,7 +46,8 @@ export async function GET(request: Request) {
   if (LEGACY_SUPABASE_PATH.test(path)) {
     const { data, error } = await db.storage.from("cdps-portfolios").createSignedUrl(path, 60);
     if (error || !data) return NextResponse.json({ error: "Foto lama tidak dapat dibuka." }, { status: 404 });
-    return NextResponse.redirect(data.signedUrl, { headers: { "Cache-Control": "private, no-store" } });
+    // Signed URL expires in 60s, so cache the redirect for less than that.
+    return NextResponse.redirect(data.signedUrl, { headers: { "Cache-Control": "private, max-age=45" } });
   }
 
   const endpoint = process.env.CDPS_CPANEL_UPLOAD_URL;
@@ -61,7 +62,10 @@ export async function GET(request: Request) {
     headers: {
       "Content-Type": contentType,
       "Content-Disposition": "inline",
-      "Cache-Control": "private, no-store",
+      // Paths are server-generated UUIDs (never reused), so the body is
+      // immutable: let the browser reuse it instead of re-running auth + DB
+      // checks on every page view.
+      "Cache-Control": "private, max-age=300",
       "X-Content-Type-Options": "nosniff",
     },
   });

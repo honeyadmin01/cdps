@@ -1,5 +1,7 @@
 # Rencana Implementasi Fitur Baru CDPS
 
+> **Arsip (basi):** Dokumen ini tidak sesuai lagi dengan struktur rute/proyek saat ini. Lihat [`../../README.md`](../../README.md) untuk dokumentasi terkini.
+
 ## 1. Halaman Baru (5 halaman di `/fitur/`)
 
 | Halaman                   | Route                         | Tipe Konten                   |

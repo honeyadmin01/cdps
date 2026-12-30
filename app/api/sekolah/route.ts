@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { getDashboardAuth } from "@/utils/dashboard-auth";
+import { apiErrorResponse } from "@/utils/api-error";
 
 export async function GET() {
   try {
     const { supabase, schoolId } = await getDashboardAuth();
     const { data: school } = await supabase.from("schools").select("*").eq("id", schoolId).single();
     return NextResponse.json(school ?? { error: "not found" });
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }
 
 export async function PUT(req: Request) {
@@ -25,5 +26,5 @@ export async function PUT(req: Request) {
     const { error } = await supabase.from("schools").update(updates).eq("id", schoolId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
-  } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
+  } catch (error) { return apiErrorResponse(error); }
 }

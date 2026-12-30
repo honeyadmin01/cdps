@@ -1,6 +1,6 @@
 import { getDashboardAuth } from "@/utils/dashboard-auth";
-import { redirect } from "next/navigation";
 import { getTierLabel } from "@/utils/subscription";
+import StatCard from "@/components/ui/StatCard";
 
 export default async function DashboardPage() {
   const auth = await getDashboardAuth();
@@ -38,8 +38,4 @@ export default async function DashboardPage() {
       )}
     </div>
   );
-}
-
-function StatCard({ label, value, icon }: { label: string; value: string | number; icon: string }) {
-  return <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm"><div className="text-xl mb-2">{icon}</div><div className="text-xl sm:text-2xl font-bold text-gray-900">{value}</div><div className="text-xs text-gray-400 mt-1">{label}</div></div>;
 }

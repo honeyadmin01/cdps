@@ -1,11 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { Video, Plus, Trash2, Edit2, Wifi, WifiOff, MonitorPlay } from "lucide-react";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Camera {
   id: string;
@@ -23,8 +19,6 @@ export default function MonitoringPage() {
   const [form, setForm] = useState({ nama: "", stream_url: "", location: "" });
   const [saving, setSaving] = useState(false);
   const [activeCamera, setActiveCamera] = useState<Camera | null>(null);
-
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
 
   useEffect(() => { fetchCameras(); }, []);
 
